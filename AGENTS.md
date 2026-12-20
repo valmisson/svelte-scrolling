@@ -31,7 +31,7 @@ There are no unit tests yet. To check a change in a real app, run `npm run build
 | `src/shared/` | Animation engine (`smoothScroll.ts`, `scrolling.ts`) and utilities (`utils.ts`) |
 | `src/store/index.ts` | Element registry and default global options (Svelte stores) |
 | `src/types/` | Public and internal types |
-| `.githooks/` | `pre-commit`, `commit-msg` and `pre-push` hooks |
+| `.githooks/` | `pre-commit` and `commit-msg` hooks |
 | `.github/` | Issue forms, pull request template, CI, pull request title and Release workflows, Dependabot, the security policy (`SECURITY.md`) and the release process (`RELEASING.md`) |
 | `.nvmrc` | Node.js version used in CI |
 

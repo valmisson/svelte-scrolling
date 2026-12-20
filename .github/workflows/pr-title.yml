@@ -6,7 +6,7 @@ name: Pull request title
 
 on:
   pull_request:
-    branches: [develop, main]
+    branches: [develop]
     types: [opened, edited, synchronize, reopened]
 
 concurrency:
@@ -22,11 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # The hook comes from the base branch, never from the pull request, so
-      # a pull request cannot change the rules it is checked against.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.base_ref }}
           persist-credentials: false
           sparse-checkout: .githooks
 

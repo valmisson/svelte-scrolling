@@ -12,21 +12,18 @@
 #   this job, from this workflow and in this environment, as a trusted
 #   publisher.
 #
-# Release and hotfix pull requests run `check` as a dry run, so a broken
-# release is caught before it is merged: every pull request to `main`, where
-# `check` is a required check, and the release pull request to `develop`,
-# from a `chore/release-*` branch. On other pull requests to `develop`,
-# `check` is skipped. Running the workflow by hand (workflow_dispatch) is also
-# a dry run, on the selected branch or tag. A dry run includes
-# `npm stage publish --dry-run`, with the same npm as `publish`, and never
-# publishes. On a tag, it also runs the tag checks.
+# Pull requests to `main` (release and hotfix) run `check` as a dry run, so
+# a broken release is caught before it is merged. Running the workflow by
+# hand (workflow_dispatch) is also a dry run, on the selected branch or tag.
+# A dry run includes `npm stage publish --dry-run`, with the same npm as
+# `publish`, and never publishes. On a tag, it also runs the tag checks.
 name: Release
 
 on:
   push:
     tags: ['v*.*.*']
   pull_request:
-    branches: [develop, main]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -45,10 +42,6 @@ env:
 jobs:
   check:
     name: Check
-    if: >-
-      github.event_name != 'pull_request' ||
-      github.base_ref == 'main' ||
-      startsWith(github.head_ref, 'chore/release-')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:

@@ -49,9 +49,7 @@ git push -u origin chore/release-vX.Y.Z
 gh pr create --base develop --title "chore(release): vX.Y.Z" --body "Release vX.Y.Z"
 ```
 
-Wait for the checks to pass. Besides CI, the branch is named `chore/release-*`, so the Release workflow runs a dry run as the **Release / Check** check: it must pass and show the `X.Y.Z` release notes in the run summary. Nothing is published. If it fails, fix the cause on the release branch.
-
-Then squash merge:
+Wait for the checks to pass, then squash merge:
 
 ```bash
 gh pr merge --squash --delete-branch
@@ -65,7 +63,7 @@ Open it right after step 6, so nothing else reaches `develop` in between.
 gh pr create --base main --head develop --title "chore(release): vX.Y.Z" --body "Release vX.Y.Z"
 ```
 
-Wait for the checks to pass. On `main`, the **Release / Check** dry run runs again and is required. Then merge with a **merge commit**:
+Wait for the checks to pass. Besides CI, the Release workflow runs a dry run as the **Release / Check** check: it must pass and show the `X.Y.Z` release notes in the run summary. Nothing is published. If it fails, fix the cause with a pull request to `develop` and update this pull request. Then merge with a **merge commit**:
 
 ```bash
 gh pr merge --merge
@@ -143,7 +141,7 @@ For a fix to a released version when `develop` has changes that are not ready to
    git push -u origin fix/N-short-description
    ```
 
-5. Open the pull request to `main`. Wait for the checks to pass, including the **Release / Check** dry run described in [step 6](#6-open-and-merge-the-pull-request-to-develop), then merge it with a **merge commit**:
+5. Open the pull request to `main`. Wait for the checks to pass, including the **Release / Check** dry run described in [step 7](#7-open-and-merge-the-pull-request-to-main), then merge it with a **merge commit**:
 
    ```bash
    gh pr create --base main --title "fix(scope): description" --body "Closes #N"
