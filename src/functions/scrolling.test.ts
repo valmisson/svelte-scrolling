@@ -162,6 +162,36 @@ describe('scrollPosition', () => {
     expect(onDone).not.toHaveBeenCalled()
     expect(window.scrollY).toBeLessThan(1000)
   })
+
+  it('cancels an in-progress scroll when a new scroll starts', async () => {
+    const firstOnStart = vi.fn()
+    const firstOnDone = vi.fn()
+    const secondOnStart = vi.fn()
+    const secondOnDone = vi.fn()
+
+    const first = scrollPosition(2000, {
+      duration: 500,
+      onStart: firstOnStart,
+      onDone: firstOnDone
+    })
+
+    vi.advanceTimersByTime(100)
+
+    const second = scrollPosition(500, {
+      duration: 100,
+      onStart: secondOnStart,
+      onDone: secondOnDone
+    })
+
+    await runAnimation()
+    await Promise.all([first, second])
+
+    expect(window.scrollY).toBe(500)
+    expect(firstOnStart).toHaveBeenCalledTimes(1)
+    expect(firstOnDone).not.toHaveBeenCalled()
+    expect(secondOnStart).toHaveBeenCalledTimes(1)
+    expect(secondOnDone).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('scrollElement', () => {

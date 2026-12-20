@@ -12,16 +12,21 @@ const currentPosition = (
   return start + (end - start) * easing(elapsed / duration)
 }
 
+let stopActiveAnimation: (() => void) | null = null
+
 const smoothScroll = async (
   options: SmoothOptions,
   callback: (coord: Coord) => void
 ): Promise<boolean> => {
+  stopActiveAnimation?.()
+
   return new Promise(resolve => {
     const { start, end, duration, easing } = options
     const clock = Date.now()
     let frameId = 0
 
     const stopAnimation = (): void => {
+      stopActiveAnimation = null
       window.cancelAnimationFrame(frameId)
       window.removeEventListener('wheel', stopAnimation)
       resolve(false)
@@ -46,7 +51,10 @@ const smoothScroll = async (
 
       callback({ x: positionX, y: positionY })
 
+      if (stopActiveAnimation !== stopAnimation) return
+
       if (duration <= 0 || elapsed >= duration) {
+        stopActiveAnimation = null
         window.removeEventListener('wheel', stopAnimation)
         resolve(true)
         return
@@ -55,6 +63,7 @@ const smoothScroll = async (
       frameId = window.requestAnimationFrame(step)
     }
 
+    stopActiveAnimation = stopAnimation
     window.addEventListener('wheel', stopAnimation)
 
     frameId = window.requestAnimationFrame(step)

@@ -197,4 +197,87 @@ describe('smoothScroll', () => {
     expect(callback).toHaveBeenCalledTimes(1)
     expect(callback).not.toHaveBeenCalledWith({ x: 200, y: 400 })
   })
+
+  it('cancels an active animation when a new scroll starts', async () => {
+    const addSpy = vi.spyOn(window, 'addEventListener')
+    const removeSpy = vi.spyOn(window, 'removeEventListener')
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame')
+    const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame')
+    const firstCallback = vi.fn()
+    const secondCallback = vi.fn()
+
+    const first = smoothScroll(
+      {
+        start: { x: 0, y: 0 },
+        end: { x: 0, y: 2000 },
+        duration: 500,
+        easing: linear
+      },
+      firstCallback
+    )
+
+    const firstWheelListener = addSpy.mock.calls.find(
+      ([type]) => type === 'wheel'
+    )?.[1]
+
+    vi.advanceTimersToNextFrame()
+    expect(firstCallback).toHaveBeenCalledTimes(1)
+
+    const firstPendingFrameId =
+      rafSpy.mock.results[rafSpy.mock.results.length - 1]?.value
+
+    const second = smoothScroll(
+      {
+        start: { x: 0, y: 100 },
+        end: { x: 0, y: 500 },
+        duration: 100,
+        easing: linear
+      },
+      secondCallback
+    )
+
+    expect(cancelSpy).toHaveBeenCalledWith(firstPendingFrameId)
+    expect(removeSpy).toHaveBeenCalledWith('wheel', firstWheelListener)
+    await expect(first).resolves.toBe(false)
+
+    await runAnimation()
+
+    await expect(second).resolves.toBe(true)
+    expect(firstCallback).toHaveBeenCalledTimes(1)
+    expect(secondCallback).toHaveBeenLastCalledWith({ x: 0, y: 500 })
+  })
+
+  it('does not schedule another frame if superseded inside the callback', async () => {
+    const secondCallback = vi.fn()
+    let second: Promise<boolean> | undefined
+
+    const firstCallback = vi.fn(() => {
+      second = smoothScroll(
+        {
+          start: { x: 0, y: 0 },
+          end: { x: 0, y: 500 },
+          duration: 100,
+          easing: linear
+        },
+        secondCallback
+      )
+    })
+
+    const first = smoothScroll(
+      {
+        start: { x: 0, y: 0 },
+        end: { x: 0, y: 2000 },
+        duration: 500,
+        easing: linear
+      },
+      firstCallback
+    )
+
+    await runAnimation()
+
+    await expect(first).resolves.toBe(false)
+    await expect(second).resolves.toBe(true)
+    expect(firstCallback).toHaveBeenCalledTimes(1)
+    expect(secondCallback).toHaveBeenLastCalledWith({ x: 0, y: 500 })
+  })
 })

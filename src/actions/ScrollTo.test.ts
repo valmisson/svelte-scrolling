@@ -298,4 +298,41 @@ describe('scrollTo', () => {
     expect(onDone).not.toHaveBeenCalled()
     expect(window.scrollY).toBeLessThan(1200)
   })
+
+  it('cancels an in-progress scroll when another element is clicked', async () => {
+    createTarget(2000, 0, 'far')
+    createTarget(500, 0, 'near')
+
+    const firstButton = createButton()
+    const secondButton = createButton()
+    const firstOnStart = vi.fn()
+    const firstOnDone = vi.fn()
+    const secondOnStart = vi.fn()
+    const secondOnDone = vi.fn()
+
+    scrollTo(firstButton, {
+      ref: 'far',
+      duration: 500,
+      onStart: firstOnStart,
+      onDone: firstOnDone
+    })
+    scrollTo(secondButton, {
+      ref: 'near',
+      duration: 100,
+      onStart: secondOnStart,
+      onDone: secondOnDone
+    })
+
+    firstButton.click()
+    vi.advanceTimersByTime(100)
+    secondButton.click()
+
+    await runAnimation()
+
+    expect(window.scrollY).toBe(500)
+    expect(firstOnStart).toHaveBeenCalledTimes(1)
+    expect(firstOnDone).not.toHaveBeenCalled()
+    expect(secondOnStart).toHaveBeenCalledTimes(1)
+    expect(secondOnDone).toHaveBeenCalledTimes(1)
+  })
 })
