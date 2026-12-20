@@ -1,0 +1,63 @@
+#!/bin/sh
+# Rejects commit messages that break the "Commit messages" rules in
+# CONTRIBUTING.md. CI also runs this hook against pull request titles, which
+# become the squash commit messages on `develop`.
+
+msg_file="$1"
+
+types='feat|fix|perf|refactor|docs|style|test|build|ci|chore|revert'
+scopes='actions|functions|core|build|test|ci|docs|deps|release'
+
+# GitHub appends " (#N)" to squash commit titles, so the header is kept
+# shorter than the other lines.
+max_header=72
+max_line=78
+
+fail() {
+  printf 'commit-msg: %s\n' "$1" >&2
+  printf 'See "Commit messages" in CONTRIBUTING.md.\n' >&2
+  exit 1
+}
+
+# Git drops comment lines and, with `commit -v`, everything after the
+# scissors line, so neither is part of the final message.
+message=$(sed '/^# -\{24\} >8 -\{24\}$/,$d' "$msg_file" | grep -v '^#')
+header=$(printf '%s\n' "$message" | sed '/^[[:space:]]*$/d' | head -n 1)
+
+case "$header" in
+  'Merge '* | 'Revert "'* | 'fixup! '* | 'squash! '* | 'amend! '*) ;;
+  *)
+    printf '%s\n' "$header" |
+      grep -Eq "^($types)(\(($scopes)\))?!?: [^A-Z[:space:].](.*[^.[:space:]])?$" ||
+      fail "the header must be 'type(scope): description' (scope optional), with a known type and scope, a lowercase description and no trailing period. Got: '$header'"
+
+    [ "${#header}" -le "$max_header" ] ||
+      fail "the header has ${#header} characters, the limit is $max_header."
+    ;;
+esac
+
+# Long URLs cannot be wrapped, so lines with a URL are allowed to be longer.
+long_line=$(printf '%s\n' "$message" | grep -v '://' |
+  awk -v max="$max_line" 'length($0) > max { print; exit }')
+
+[ -z "$long_line" ] ||
+  fail "every line must have at most $max_line characters. Got: '$long_line'"
+
+# The pull request closes the issue, so commits do not.
+if printf '%s\n' "$message" |
+  grep -Eiq '(^|[^a-z])(close[sd]?|fix(e[sd])?|resolve[sd]?):? +([a-z0-9_.-]+/[a-z0-9_.-]+)?#[0-9]+'; then
+  fail "the message must not close issues ('Closes #N'): the pull request does."
+fi
+
+# AI tools are not credited in the history.
+ai='claude|anthropic|openai|chatgpt|copilot|codex|gemini|cursor'
+
+if printf '%s\n' "$message" | grep -Eiq "^co-authored-by:.*($ai)"; then
+  fail 'the message must not have a Co-Authored-By trailer for an AI tool.'
+fi
+
+if printf '%s\n' "$message" | grep -Eiq "(generated|created|written) (with|by) .*($ai)"; then
+  fail 'the message must not mention the AI tool used to write it.'
+fi
+
+exit 0

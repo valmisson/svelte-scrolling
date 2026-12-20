@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://github.com/valmisson/svelte-scrolling#readme
+    about: Usage, options and examples. Check it before opening an issue.
+  - name: Report a security vulnerability
+    url: https://github.com/valmisson/svelte-scrolling/security/advisories/new
+    about: Report security problems privately, never in a public issue.

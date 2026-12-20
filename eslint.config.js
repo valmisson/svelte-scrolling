@@ -4,23 +4,23 @@ import tseslint from 'typescript-eslint'
 import svelte from 'eslint-plugin-svelte'
 
 export default tseslint.config(
-	...standard.configs.recommended,
-	...tseslint.configs.recommended,
-	...svelte.configs['flat/recommended'],
-	{
-		files: ['src/**/*.{js,ts,svelte}'],
-		languageOptions: {
-			parserOptions: {
-				parser: tseslint.parser
-			},
+  ...standard.configs.recommended,
+  ...tseslint.configs.recommended,
+  ...svelte.configs['flat/recommended'],
+  {
+    files: ['src/**/*.{js,ts,svelte}'],
+    languageOptions: {
+      parserOptions: {
+        parser: tseslint.parser
+      },
       globals: {
-				...globals.browser
-			}
-		}
-	},
-	{
-		ignores: ['dist/', '*.config.*']
-	},
+        ...globals.browser
+      }
+    }
+  },
+  {
+    ignores: ['dist/', '*.config.*']
+  },
   {
     rules: {
       'no-unused-expressions': 'off',
@@ -28,4 +28,4 @@ export default tseslint.config(
       'no-multiple-empty-lines': ['error', { max: 1, maxBOF: 2, maxEOF: 0 }]
     }
   }
-);
+)

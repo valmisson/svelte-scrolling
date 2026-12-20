@@ -1,0 +1,177 @@
+# Stages a version on npm and drafts its GitHub Release when a `vX.Y.Z` tag
+# is pushed. npm authenticates the workflow through trusted publishing (OIDC),
+# so there is no npm token, and the trusted publisher only allows staging: a
+# maintainer approves the version on npmjs.com, with 2FA, before it becomes
+# public. The whole process is in .github/RELEASING.md.
+#
+# The work is split in two jobs, so the one that can publish does as little
+# as possible:
+# - `check` runs every check, builds the package and extracts the release
+#   notes, with read-only permissions.
+# - `publish` runs only for tags, in the `npm` environment. npm only accepts
+#   this job, from this workflow and in this environment, as a trusted
+#   publisher.
+#
+# Pull requests to `main` (release and hotfix) run `check` as a dry run, so
+# a broken release is caught before it is merged. Running the workflow by
+# hand (workflow_dispatch) is also a dry run, on the selected branch or tag.
+# A dry run includes `npm stage publish --dry-run`, with the same npm as
+# `publish`, and never publishes. On a tag, it also runs the tag checks.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # Staged publishing needs npm 11.15.0 or later, newer than the one that
+  # ships with Node 24. The version is pinned, and `check` and `publish` use
+  # the same one.
+  NPM_VERSION: 11.21.3
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      notes: ${{ steps.notes.outputs.notes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # No dependency cache in this workflow: a cache written by another
+      # workflow must never reach a release.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+
+      - name: Read the version
+        id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      # Only tags on `main` that match package.json are released.
+      - name: Check the tag
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+          EXPECTED: ${{ steps.version.outputs.tag }}
+        run: |
+          if [ "$TAG" != "$EXPECTED" ]; then
+            echo "::error::Tag $TAG does not match the package.json version ($EXPECTED)."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$(git rev-parse "$TAG^{commit}")" origin/main; then
+            echo "::error::Tag $TAG is not on main."
+            exit 1
+          fi
+
+      # Dependency install scripts never run in a release: the build only
+      # needs tsc.
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Lint and type check
+        run: npm run verify
+
+      - name: Build
+        run: npm run build
+
+      # Fails when the version has no section in CHANGELOG.md.
+      - name: Extract the release notes
+        id: notes
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # A version heading is `# [1.6.0](link) (date)` or `## [1.5.1](link) (date)`.
+          awk -v version="$VERSION" '
+            /^##? \[?[0-9]/ {
+              if (found) exit
+              heading = $2; gsub(/[][]|\(.*/, "", heading)
+              if (heading == version) { found = 1; next }
+            }
+            found
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::CHANGELOG.md has no section for $VERSION."
+            exit 1
+          fi
+          delimiter="notes_$(openssl rand -hex 16)"
+          { echo "notes<<$delimiter"; cat "$RUNNER_TEMP/notes.md"; echo "$delimiter"; } >> "$GITHUB_OUTPUT"
+          { echo "## Release notes for $VERSION"; cat "$RUNNER_TEMP/notes.md"; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install npm
+        run: npm install --global "npm@$NPM_VERSION" --ignore-scripts
+
+      # npm refuses even a dry run of a version that is already published, so
+      # the dry run stages a throwaway prerelease of the current version.
+      # The change to package.json is never committed.
+      - name: Stage on npm (dry run)
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          npm version "$VERSION-dry-run.$GITHUB_RUN_NUMBER" --no-git-tag-version --ignore-scripts
+          npm stage publish --dry-run --access public --tag dry-run --ignore-scripts
+
+  publish:
+    name: Publish
+    needs: check
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: write # create the GitHub Release
+      id-token: write # npm trusted publishing and provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+
+      - name: Install npm
+        run: npm install --global "npm@$NPM_VERSION" --ignore-scripts
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build
+        run: npm run build
+
+      # The version stays private until a maintainer approves it on npmjs.com.
+      # The package was built above, so prepublishOnly is skipped.
+      - name: Stage on npm
+        run: npm stage publish --provenance --access public --ignore-scripts
+
+      # A draft, published by the maintainer after approving the version on
+      # npm, so a rejected version never has a public release.
+      - name: Draft the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.check.outputs.tag }}
+          NOTES: ${{ needs.check.outputs.notes }}
+        run: |
+          printf '%s\n' "$NOTES" > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --draft --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
