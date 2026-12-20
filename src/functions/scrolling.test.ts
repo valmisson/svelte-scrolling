@@ -306,6 +306,49 @@ describe('scrollBottom', () => {
 
     expect(window.scrollY).toBe(maxScroll().y)
   })
+
+  it('applies a negative offset from the maximum scroll position', async () => {
+    await finish(scrollBottom({ duration: 100, offset: -100 }))
+
+    expect(window.scrollY).toBe(maxScroll().y - 100)
+  })
+
+  it('passes the maximum scroll position to onStart and onDone', async () => {
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 0,
+      duration: 100,
+      endPosition: { x: 0, y: maxScroll().y }
+    }
+
+    const scroll = scrollBottom({ duration: 100, onStart, onDone })
+
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).not.toHaveBeenCalled()
+
+    await finish(scroll)
+
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
+
+  it('clamps endPosition to zero when the page is not scrollable', async () => {
+    resetPage()
+
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 0,
+      duration: 100,
+      endPosition: { x: 0, y: 0 }
+    }
+
+    await finish(scrollBottom({ duration: 100, onStart, onDone }))
+
+    expect(window.scrollY).toBe(0)
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
 })
 
 describe('scrollLeft', () => {
@@ -323,5 +366,48 @@ describe('scrollRight', () => {
     await finish(scrollRight({ duration: 100 }))
 
     expect(window.scrollX).toBe(maxScroll().x)
+  })
+
+  it('applies a negative offset from the maximum scroll position', async () => {
+    await finish(scrollRight({ duration: 100, offset: -100 }))
+
+    expect(window.scrollX).toBe(maxScroll().x - 100)
+  })
+
+  it('passes the maximum scroll position to onStart and onDone', async () => {
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 0,
+      duration: 100,
+      endPosition: { x: maxScroll().x, y: 0 }
+    }
+
+    const scroll = scrollRight({ duration: 100, onStart, onDone })
+
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).not.toHaveBeenCalled()
+
+    await finish(scroll)
+
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
+
+  it('clamps endPosition to zero when the page is not scrollable', async () => {
+    resetPage()
+
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 0,
+      duration: 100,
+      endPosition: { x: 0, y: 0 }
+    }
+
+    await finish(scrollRight({ duration: 100, onStart, onDone }))
+
+    expect(window.scrollX).toBe(0)
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
   })
 })
