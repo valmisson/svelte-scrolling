@@ -54,4 +54,11 @@ describe('global options', () => {
     expect(get(globalOptions)).toEqual(options)
     expect(mergeGlobalOptions()).toEqual(options)
   })
+
+  it('accepts partial options', () => {
+    setGlobalOptions({ duration: 100 })
+
+    expect(getGlobalOptions().duration).toBe(100)
+    expect(getGlobalOptions().offset).toBe(0)
+  })
 })

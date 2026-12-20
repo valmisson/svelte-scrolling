@@ -18,7 +18,7 @@ export const mergeGlobalOptions = (options?: Partial<GlobalOptions>) => {
  * @param options - The global options
  */
 
-const setGlobalOptions = (options: GlobalOptions): void => {
+const setGlobalOptions = (options: Partial<GlobalOptions>): void => {
   globalOptions.update(() => Object.assign(globalOpts, options))
 }
 
