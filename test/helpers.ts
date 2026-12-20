@@ -5,10 +5,13 @@ const defaultOptions = { ...getGlobalOptions() }
 
 export const linear = (t: number): number => t
 
-// Replaces `requestAnimationFrame` and `Date` with fake timers, so the tests
-// control the animation clock instead of waiting for real frames.
+// Replaces `requestAnimationFrame`, `cancelAnimationFrame` and `Date` with
+// fake timers, so the tests control the animation clock instead of waiting
+// for real frames.
 export const useFakeClock = (): void => {
-  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'Date'] })
+  vi.useFakeTimers({
+    toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'Date']
+  })
 }
 
 // Runs every pending animation frame, until the animation ends.

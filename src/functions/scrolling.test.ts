@@ -141,6 +141,27 @@ describe('scrollPosition', () => {
       ).rejects.toThrow('scrollPosition require a position value valid')
     }
   })
+
+  it('resolves without calling onDone when interrupted by wheel', async () => {
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+
+    const scroll = scrollPosition(1000, { duration: 500, onStart, onDone })
+
+    vi.advanceTimersToNextFrame()
+
+    const scrollSpy = vi.spyOn(window, 'scroll')
+
+    window.dispatchEvent(new WheelEvent('wheel'))
+
+    await scroll
+    await runAnimation()
+
+    expect(scrollSpy).not.toHaveBeenCalled()
+    expect(onStart).toHaveBeenCalledTimes(1)
+    expect(onDone).not.toHaveBeenCalled()
+    expect(window.scrollY).toBeLessThan(1000)
+  })
 })
 
 describe('scrollElement', () => {
@@ -248,6 +269,24 @@ describe('scrollElement', () => {
     await expect(scrollElement(1 as unknown as string)).rejects.toThrow(
       'scrollElement require a reference valid'
     )
+  })
+
+  it('resolves without calling onDone when interrupted by wheel', async () => {
+    createTarget(1200, 0, 'section')
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+
+    const scroll = scrollElement('section', { duration: 500, onStart, onDone })
+
+    vi.advanceTimersToNextFrame()
+    window.dispatchEvent(new WheelEvent('wheel'))
+
+    await scroll
+    await runAnimation()
+
+    expect(onStart).toHaveBeenCalledTimes(1)
+    expect(onDone).not.toHaveBeenCalled()
+    expect(window.scrollY).toBeLessThan(1200)
   })
 })
 

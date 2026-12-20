@@ -28,9 +28,11 @@ const handle = async (
 
   onStart?.({ element, offset, duration, endPosition })
 
-  await scrolling(endPosition, { duration, offset, easing })
+  const completed = await scrolling(endPosition, { duration, offset, easing })
 
-  onDone?.({ element, offset, duration, endPosition })
+  if (completed) {
+    onDone?.({ element, offset, duration, endPosition })
+  }
 }
 
 /**

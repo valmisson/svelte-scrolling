@@ -62,4 +62,23 @@ describe('scrolling', () => {
 
     expect(window.scrollY).toBe(900)
   })
+
+  it('resolves to false and stops scrolling on a wheel event', async () => {
+    const done = scrolling(
+      { x: 300, y: 1000 },
+      { duration: 100, offset: 0, easing: linear }
+    )
+
+    vi.advanceTimersToNextFrame()
+
+    const scrollSpy = vi.spyOn(window, 'scroll')
+
+    window.dispatchEvent(new WheelEvent('wheel'))
+
+    await expect(done).resolves.toBe(false)
+    await runAnimation()
+
+    expect(scrollSpy).not.toHaveBeenCalled()
+    expect(window.scrollY).toBeLessThan(1000)
+  })
 })
