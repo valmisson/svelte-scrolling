@@ -64,7 +64,7 @@ Do not edit by hand:
 - Follow `CONTRIBUTING.md` ("Code style") and match the surrounding code.
 - [Biome](https://biomejs.dev/) (`biome.json`) lints, formats and sorts imports: 2-space indentation, single quotes, no semicolons at the end of statements, no trailing commas, no parentheses around a single arrow function parameter. Run `npm run format` instead of formatting by hand.
 - TypeScript runs in `strict` mode with `verbatimModuleSyntax`: import types with `import type`.
-- Import from another folder of `src/` and from `test/` with the subpath imports of `package.json` (`#shared/utils`, `#store/index`, `#test/helpers`), never `../`; same folder uses `./`. The `svelte-scrolling-source` condition (`tsconfig.json`, `vitest.config.ts`) resolves them to `src/*.ts`; the published package resolves them to `dist/`, so keep `imports` in sync if a folder moves out of `src/`.
+- Import from another folder of `src/` and from `test/` with the subpath imports of `package.json` (`#shared/utils`, `#store/index`, `#test/helpers`), never `../`; same folder uses `./` with the explicit `.js` extension (required by `moduleResolution: "nodenext"` and Node.js ESM). The `svelte-scrolling-source` condition (`tsconfig.json`, `vitest.config.ts`) resolves them to `src/*.ts`; the published package resolves them to `dist/`, so keep `imports` in sync if a folder moves out of `src/`.
 - Public functions and actions have a JSDoc comment describing their parameters.
 - Code, comments, identifiers and error messages are in English.
 - Do not add dependencies without the maintainer's approval.

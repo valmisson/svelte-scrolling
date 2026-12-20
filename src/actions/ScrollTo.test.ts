@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import setGlobalOptions, { getGlobalOptions } from '#internal/globalOptions'
 import {
+  createNestedTarget,
   createPage,
   createTarget,
   resetGlobalOptions,
@@ -8,8 +9,8 @@ import {
   runAnimation,
   useFakeClock
 } from '#test/helpers'
-import scrollRef from './ScrollRef'
-import scrollTo from './ScrollTo'
+import scrollRef from './ScrollRef.js'
+import scrollTo from './ScrollTo.js'
 
 const createButton = (): HTMLButtonElement => {
   const button = document.createElement('button')
@@ -104,6 +105,21 @@ describe('scrollTo', () => {
     expect(window.scrollY).toBe(1200)
   })
 
+  it('scrolls to a remaining reference after another scrollRef is destroyed', async () => {
+    const otherTarget = createTarget(2000, 0)
+    const otherRef = scrollRef(otherTarget, 'other')
+    otherRef.destroy()
+
+    const button = createButton()
+
+    scrollTo(button, 'section')
+    button.click()
+    await runAnimation()
+
+    expect(window.scrollX).toBe(300)
+    expect(window.scrollY).toBe(1200)
+  })
+
   it('scrolls to an element by id', async () => {
     const button = createButton()
 
@@ -126,6 +142,19 @@ describe('scrollTo', () => {
     expect(window.scrollY).toBe(2000)
   })
 
+  it('scrolls to an element inside a positioned container', async () => {
+    const button = createButton()
+
+    createNestedTarget(1500, 200, 50, 40, 'nested')
+    window.scroll(100, 300)
+    scrollTo(button, { ref: 'nested', duration: 100 })
+    button.click()
+    await runAnimation()
+
+    expect(window.scrollX).toBe(240)
+    expect(window.scrollY).toBe(1550)
+  })
+
   it('applies the given options', async () => {
     const button = createButton()
 
@@ -145,6 +174,29 @@ describe('scrollTo', () => {
     await runAnimation()
 
     expect(window.scrollY).toBe(1100)
+  })
+
+  it('ignores explicit undefined options', async () => {
+    const button = createButton()
+    const onDone = vi.fn()
+
+    setGlobalOptions({ ...getGlobalOptions(), offset: -100, onDone })
+    scrollTo(button, {
+      ref: 'section',
+      duration: undefined,
+      offset: undefined,
+      easing: undefined,
+      passive: undefined,
+      onStart: undefined,
+      onDone: undefined
+    })
+    button.click()
+    await runAnimation()
+
+    expect(window.scrollY).toBe(1100)
+    expect(onDone).toHaveBeenCalledWith(
+      expect.objectContaining({ duration: 500, offset: -100 })
+    )
   })
 
   it('calls onStart before and onDone after the animation', async () => {
@@ -250,5 +302,62 @@ describe('scrollTo', () => {
 
     expect(onStart).not.toHaveBeenCalled()
     expect(window.scrollY).toBe(0)
+  })
+
+  it('does not call onDone when interrupted by wheel', async () => {
+    const button = createButton()
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+
+    scrollTo(button, { ref: 'section', duration: 500, onStart, onDone })
+    button.click()
+    vi.advanceTimersToNextFrame()
+
+    const scrollSpy = vi.spyOn(window, 'scroll')
+
+    window.dispatchEvent(new WheelEvent('wheel'))
+    await runAnimation()
+
+    expect(scrollSpy).not.toHaveBeenCalled()
+    expect(onStart).toHaveBeenCalledTimes(1)
+    expect(onDone).not.toHaveBeenCalled()
+    expect(window.scrollY).toBeLessThan(1200)
+  })
+
+  it('cancels an in-progress scroll when another element is clicked', async () => {
+    createTarget(2000, 0, 'far')
+    createTarget(500, 0, 'near')
+
+    const firstButton = createButton()
+    const secondButton = createButton()
+    const firstOnStart = vi.fn()
+    const firstOnDone = vi.fn()
+    const secondOnStart = vi.fn()
+    const secondOnDone = vi.fn()
+
+    scrollTo(firstButton, {
+      ref: 'far',
+      duration: 500,
+      onStart: firstOnStart,
+      onDone: firstOnDone
+    })
+    scrollTo(secondButton, {
+      ref: 'near',
+      duration: 100,
+      onStart: secondOnStart,
+      onDone: secondOnDone
+    })
+
+    firstButton.click()
+    vi.advanceTimersByTime(100)
+    secondButton.click()
+
+    await runAnimation()
+
+    expect(window.scrollY).toBe(500)
+    expect(firstOnStart).toHaveBeenCalledTimes(1)
+    expect(firstOnDone).not.toHaveBeenCalled()
+    expect(secondOnStart).toHaveBeenCalledTimes(1)
+    expect(secondOnDone).toHaveBeenCalledTimes(1)
   })
 })

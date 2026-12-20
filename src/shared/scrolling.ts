@@ -1,10 +1,10 @@
 import type { Coord, GlobalOptions } from '#types/options'
-import smoothScroll from './smoothScroll'
+import smoothScroll from './smoothScroll.js'
 
 const scrolling = async (
   coord: Coord,
   options: GlobalOptions
-): Promise<void> => {
+): Promise<boolean> => {
   const { duration, easing, offset } = options
 
   const startY = window.pageYOffset
@@ -12,7 +12,7 @@ const scrolling = async (
   const endX = coord.x + offset
   const endY = coord.y + offset
 
-  await smoothScroll(
+  return smoothScroll(
     {
       start: {
         x: startX,

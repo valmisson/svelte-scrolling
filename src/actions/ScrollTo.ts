@@ -2,6 +2,7 @@ import { get } from 'svelte/store'
 import { getGlobalOptions } from '#internal/globalOptions'
 import scrolling from '#shared/scrolling'
 import {
+  assignDefined,
   getElement,
   getPosition,
   normalizeReference,
@@ -9,8 +10,6 @@ import {
 } from '#shared/utils'
 import { elements } from '#store/index'
 import type { ScrollToOptions } from '#types/options'
-
-const elementsList = get(elements)
 
 // handle with scrolling
 const handle = async (
@@ -25,7 +24,7 @@ const handle = async (
   const offset = options.offset!
   const easing = options.easing!
 
-  const element = getElement(elementsList, ref)
+  const element = getElement(get(elements), ref)
 
   if (!element) {
     throw new Error(`Element reference '${ref}' not found`)
@@ -35,9 +34,11 @@ const handle = async (
 
   onStart?.({ element, offset, duration, endPosition })
 
-  await scrolling(endPosition, { duration, offset, easing })
+  const completed = await scrolling(endPosition, { duration, offset, easing })
 
-  onDone?.({ element, offset, duration, endPosition })
+  if (completed) {
+    onDone?.({ element, offset, duration, endPosition })
+  }
 }
 
 /**
@@ -59,7 +60,7 @@ const scrollTo = (node: HTMLElement, options: string | ScrollToOptions) => {
   if (typeof options === 'string') {
     opts.ref = options
   } else {
-    opts = Object.assign(opts, options)
+    opts = assignDefined(opts, options)
   }
 
   if (!opts.ref || !sanitize(opts.ref)) {

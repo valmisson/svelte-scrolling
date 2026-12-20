@@ -5,10 +5,13 @@ const defaultOptions = { ...getGlobalOptions() }
 
 export const linear = (t: number): number => t
 
-// Replaces `requestAnimationFrame` and `Date` with fake timers, so the tests
-// control the animation clock instead of waiting for real frames.
+// Replaces `requestAnimationFrame`, `cancelAnimationFrame` and `Date` with
+// fake timers, so the tests control the animation clock instead of waiting
+// for real frames.
 export const useFakeClock = (): void => {
-  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'Date'] })
+  vi.useFakeTimers({
+    toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'Date']
+  })
 }
 
 // Runs every pending animation frame, until the animation ends.
@@ -44,6 +47,37 @@ export const createTarget = (
   if (id) element.id = id
 
   document.body.append(element)
+
+  return element
+}
+
+export const createNestedTarget = (
+  containerTop: number,
+  containerLeft = 0,
+  targetTop = 0,
+  targetLeft = 0,
+  id?: string
+): HTMLElement => {
+  const container = document.createElement('div')
+
+  container.style.position = 'relative'
+  container.style.top = `${containerTop}px`
+  container.style.left = `${containerLeft}px`
+  container.style.width = '100px'
+  container.style.height = '100px'
+
+  const element = document.createElement('div')
+
+  element.style.position = 'absolute'
+  element.style.top = `${targetTop}px`
+  element.style.left = `${targetLeft}px`
+  element.style.width = '10px'
+  element.style.height = '10px'
+
+  if (id) element.id = id
+
+  container.append(element)
+  document.body.prepend(container)
 
   return element
 }

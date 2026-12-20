@@ -6,7 +6,7 @@ import { linear, resetGlobalOptions } from '#test/helpers'
 import setGlobalOptions, {
   getGlobalOptions,
   mergeGlobalOptions
-} from './globalOptions'
+} from './globalOptions.js'
 
 describe('global options', () => {
   afterEach(() => {
@@ -53,5 +53,29 @@ describe('global options', () => {
     expect(getGlobalOptions()).toEqual(options)
     expect(get(globalOptions)).toEqual(options)
     expect(mergeGlobalOptions()).toEqual(options)
+  })
+
+  it('accepts partial options', () => {
+    setGlobalOptions({ duration: 100 })
+
+    expect(getGlobalOptions().duration).toBe(100)
+    expect(getGlobalOptions().offset).toBe(0)
+  })
+
+  it('ignores explicit undefined when merging', () => {
+    const merged = mergeGlobalOptions({
+      duration: undefined,
+      offset: undefined
+    })
+
+    expect(merged).toEqual(getGlobalOptions())
+  })
+
+  it('ignores explicit undefined when overriding', () => {
+    setGlobalOptions({ duration: 100 })
+    setGlobalOptions({ duration: undefined, offset: undefined })
+
+    expect(getGlobalOptions().duration).toBe(100)
+    expect(getGlobalOptions().offset).toBe(0)
   })
 })

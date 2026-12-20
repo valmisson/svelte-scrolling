@@ -124,7 +124,7 @@ npm run test:coverage  # fails below the coverage threshold
 
 - [Biome](https://biomejs.dev/) lints, formats and sorts imports. The style is 2-space indentation, single quotes and no semicolons. Run `npm run format` to fix formatting and import order before committing.
 - TypeScript runs in `strict` mode. Import types with `import type`.
-- Import modules from another folder of `src/`, and the test helpers, with the [subpath imports](https://nodejs.org/api/packages.html#subpath-imports) in `package.json` (`#shared/utils`, `#store/index`, `#test/helpers`) instead of `../` paths. Files in the same folder use `./`. The `svelte-scrolling-source` condition, set in `tsconfig.json` and `vitest.config.ts`, points these imports to `src/` in development; the published package resolves them to `dist/`.
+- Import modules from another folder of `src/`, and the test helpers, with the [subpath imports](https://nodejs.org/api/packages.html#subpath-imports) in `package.json` (`#shared/utils`, `#store/index`, `#test/helpers`) instead of `../` paths. Files in the same folder use `./` with the explicit `.js` extension (required by `moduleResolution: "nodenext"` and Node.js ESM). The `svelte-scrolling-source` condition, set in `tsconfig.json` and `vitest.config.ts`, points these imports to `src/` in development; the published package resolves them to `dist/`.
 - Public functions and actions have a JSDoc comment describing their parameters.
 - Code, comments and error messages are in English.
 

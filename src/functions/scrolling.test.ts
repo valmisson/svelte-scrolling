@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import scrollRef from '#actions/ScrollRef'
 import setGlobalOptions, { getGlobalOptions } from '#internal/globalOptions'
 import {
+  createNestedTarget,
   createPage,
   createTarget,
   maxScroll,
@@ -17,7 +18,7 @@ import {
   scrollPosition,
   scrollRight,
   scrollTop
-} from './scrolling'
+} from './scrolling.js'
 
 // Runs a scroll function until its animation ends.
 const finish = async (scroll: Promise<void>): Promise<void> => {
@@ -42,6 +43,15 @@ describe('scrollPosition', () => {
 
     expect(window.scrollX).toBe(0)
     expect(window.scrollY).toBe(1000)
+  })
+
+  it('scrolls to zero', async () => {
+    window.scroll(0, 1000)
+
+    await finish(scrollPosition(0, { duration: 100 }))
+
+    expect(window.scrollX).toBe(0)
+    expect(window.scrollY).toBe(0)
   })
 
   it('scrolls to coordinates', async () => {
@@ -97,10 +107,90 @@ describe('scrollPosition', () => {
     )
   })
 
-  it('throws without a position', async () => {
-    await expect(
-      scrollPosition(undefined as unknown as number)
-    ).rejects.toThrow('scrollPosition require a position value valid')
+  it('ignores explicit undefined options', async () => {
+    const onDone = vi.fn()
+
+    setGlobalOptions({
+      ...getGlobalOptions(),
+      duration: 100,
+      offset: -100,
+      onDone
+    })
+
+    await finish(
+      scrollPosition(1000, {
+        duration: undefined,
+        offset: undefined,
+        easing: undefined,
+        passive: undefined,
+        onStart: undefined,
+        onDone: undefined
+      })
+    )
+
+    expect(window.scrollY).toBe(900)
+    expect(onDone).toHaveBeenCalledWith(
+      expect.objectContaining({ duration: 100, offset: -100 })
+    )
+  })
+
+  it('throws for invalid positions', async () => {
+    for (const position of [undefined, null, Number.NaN]) {
+      await expect(
+        scrollPosition(position as unknown as number)
+      ).rejects.toThrow('scrollPosition require a position value valid')
+    }
+  })
+
+  it('resolves without calling onDone when interrupted by wheel', async () => {
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+
+    const scroll = scrollPosition(1000, { duration: 500, onStart, onDone })
+
+    vi.advanceTimersToNextFrame()
+
+    const scrollSpy = vi.spyOn(window, 'scroll')
+
+    window.dispatchEvent(new WheelEvent('wheel'))
+
+    await scroll
+    await runAnimation()
+
+    expect(scrollSpy).not.toHaveBeenCalled()
+    expect(onStart).toHaveBeenCalledTimes(1)
+    expect(onDone).not.toHaveBeenCalled()
+    expect(window.scrollY).toBeLessThan(1000)
+  })
+
+  it('cancels an in-progress scroll when a new scroll starts', async () => {
+    const firstOnStart = vi.fn()
+    const firstOnDone = vi.fn()
+    const secondOnStart = vi.fn()
+    const secondOnDone = vi.fn()
+
+    const first = scrollPosition(2000, {
+      duration: 500,
+      onStart: firstOnStart,
+      onDone: firstOnDone
+    })
+
+    vi.advanceTimersByTime(100)
+
+    const second = scrollPosition(500, {
+      duration: 100,
+      onStart: secondOnStart,
+      onDone: secondOnDone
+    })
+
+    await runAnimation()
+    await Promise.all([first, second])
+
+    expect(window.scrollY).toBe(500)
+    expect(firstOnStart).toHaveBeenCalledTimes(1)
+    expect(firstOnDone).not.toHaveBeenCalled()
+    expect(secondOnStart).toHaveBeenCalledTimes(1)
+    expect(secondOnDone).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -114,6 +204,22 @@ describe('scrollElement', () => {
     expect(window.scrollY).toBe(1200)
 
     ref.destroy()
+  })
+
+  it('scrolls to a remaining reference after another scrollRef is destroyed', async () => {
+    const refA = scrollRef(createTarget(600, 0), 'sectiona')
+    const refB = scrollRef(createTarget(1200, 300), 'sectionb')
+
+    try {
+      refA.destroy()
+
+      await finish(scrollElement('sectionb', { duration: 100 }))
+
+      expect(window.scrollX).toBe(300)
+      expect(window.scrollY).toBe(1200)
+    } finally {
+      refB.destroy()
+    }
   })
 
   it('scrolls to an element by id', async () => {
@@ -130,6 +236,25 @@ describe('scrollElement', () => {
     await finish(scrollElement('#about-us', { duration: 100 }))
 
     expect(window.scrollY).toBe(1200)
+  })
+
+  it('scrolls to an element inside a positioned container', async () => {
+    createNestedTarget(1200, 300, 50, 40, 'nested')
+
+    await finish(scrollElement('nested', { duration: 100 }))
+
+    expect(window.scrollX).toBe(340)
+    expect(window.scrollY).toBe(1250)
+  })
+
+  it('scrolls to an element inside a positioned container when already scrolled', async () => {
+    window.scroll(100, 400)
+    createNestedTarget(1200, 300, 50, 40, 'nested')
+
+    await finish(scrollElement('nested', { duration: 100 }))
+
+    expect(window.scrollX).toBe(340)
+    expect(window.scrollY).toBe(1250)
   })
 
   it('passes the options to the animation', async () => {
@@ -151,6 +276,24 @@ describe('scrollElement', () => {
     )
   })
 
+  it('passes the element to onStart and onDone', async () => {
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const element = createTarget(1200, 0, 'section')
+
+    await finish(scrollElement('section', { duration: 100, onStart, onDone }))
+
+    const hookOptions = {
+      element,
+      offset: 0,
+      duration: 100,
+      endPosition: { x: 0, y: 1200 }
+    }
+
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
+
   it('throws when the reference is not found', async () => {
     await expect(scrollElement('missing')).rejects.toThrow(
       "Element reference 'missing' not found"
@@ -165,6 +308,24 @@ describe('scrollElement', () => {
       'scrollElement require a reference valid'
     )
   })
+
+  it('resolves without calling onDone when interrupted by wheel', async () => {
+    createTarget(1200, 0, 'section')
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+
+    const scroll = scrollElement('section', { duration: 500, onStart, onDone })
+
+    vi.advanceTimersToNextFrame()
+    window.dispatchEvent(new WheelEvent('wheel'))
+
+    await scroll
+    await runAnimation()
+
+    expect(onStart).toHaveBeenCalledTimes(1)
+    expect(onDone).not.toHaveBeenCalled()
+    expect(window.scrollY).toBeLessThan(1200)
+  })
 })
 
 describe('scrollTop', () => {
@@ -175,6 +336,25 @@ describe('scrollTop', () => {
 
     expect(window.scrollY).toBe(0)
   })
+
+  it('preserves horizontal scroll position', async () => {
+    window.scroll(1000, 1500)
+
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 0,
+      duration: 100,
+      endPosition: { x: 1000, y: 0 }
+    }
+
+    await finish(scrollTop({ duration: 100, onStart, onDone }))
+
+    expect(window.scrollX).toBe(1000)
+    expect(window.scrollY).toBe(0)
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
 })
 
 describe('scrollBottom', () => {
@@ -182,6 +362,68 @@ describe('scrollBottom', () => {
     await finish(scrollBottom({ duration: 100 }))
 
     expect(window.scrollY).toBe(maxScroll().y)
+  })
+
+  it('applies a negative offset from the maximum scroll position', async () => {
+    await finish(scrollBottom({ duration: 100, offset: -100 }))
+
+    expect(window.scrollY).toBe(maxScroll().y - 100)
+  })
+
+  it('passes the maximum scroll position to onStart and onDone', async () => {
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 0,
+      duration: 100,
+      endPosition: { x: 0, y: maxScroll().y }
+    }
+
+    const scroll = scrollBottom({ duration: 100, onStart, onDone })
+
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).not.toHaveBeenCalled()
+
+    await finish(scroll)
+
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
+
+  it('clamps endPosition to zero when the page is not scrollable', async () => {
+    resetPage()
+
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 0,
+      duration: 100,
+      endPosition: { x: 0, y: 0 }
+    }
+
+    await finish(scrollBottom({ duration: 100, onStart, onDone }))
+
+    expect(window.scrollY).toBe(0)
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
+
+  it('preserves horizontal scroll position', async () => {
+    window.scroll(1000, 0)
+
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 0,
+      duration: 100,
+      endPosition: { x: 1000, y: maxScroll().y }
+    }
+
+    await finish(scrollBottom({ duration: 100, onStart, onDone }))
+
+    expect(window.scrollX).toBe(1000)
+    expect(window.scrollY).toBe(maxScroll().y)
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
   })
 })
 
@@ -193,6 +435,25 @@ describe('scrollLeft', () => {
 
     expect(window.scrollX).toBe(0)
   })
+
+  it('preserves vertical scroll position', async () => {
+    window.scroll(1000, 1500)
+
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 0,
+      duration: 100,
+      endPosition: { x: 0, y: 1500 }
+    }
+
+    await finish(scrollLeft({ duration: 100, onStart, onDone }))
+
+    expect(window.scrollX).toBe(0)
+    expect(window.scrollY).toBe(1500)
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
 })
 
 describe('scrollRight', () => {
@@ -200,5 +461,67 @@ describe('scrollRight', () => {
     await finish(scrollRight({ duration: 100 }))
 
     expect(window.scrollX).toBe(maxScroll().x)
+  })
+
+  it('applies a negative offset from the maximum scroll position', async () => {
+    await finish(scrollRight({ duration: 100, offset: -100 }))
+
+    expect(window.scrollX).toBe(maxScroll().x - 100)
+  })
+
+  it('passes the maximum scroll position to onStart and onDone', async () => {
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 0,
+      duration: 100,
+      endPosition: { x: maxScroll().x, y: 0 }
+    }
+
+    const scroll = scrollRight({ duration: 100, onStart, onDone })
+
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).not.toHaveBeenCalled()
+
+    await finish(scroll)
+
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
+
+  it('clamps endPosition to zero when the page is not scrollable', async () => {
+    resetPage()
+
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 0,
+      duration: 100,
+      endPosition: { x: 0, y: 0 }
+    }
+
+    await finish(scrollRight({ duration: 100, onStart, onDone }))
+
+    expect(window.scrollX).toBe(0)
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
+
+  it('preserves vertical scroll position', async () => {
+    window.scroll(0, 1500)
+
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 0,
+      duration: 100,
+      endPosition: { x: maxScroll().x, y: 1500 }
+    }
+
+    await finish(scrollRight({ duration: 100, onStart, onDone }))
+
+    expect(window.scrollX).toBe(maxScroll().x)
+    expect(window.scrollY).toBe(1500)
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
   })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import * as api from '.'
+import * as api from './index.js'
 
 describe('public API', () => {
   it('exports the actions and functions', () => {

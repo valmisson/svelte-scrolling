@@ -16,7 +16,7 @@ export const scrollPosition = async (
   position: Coord | number,
   options?: Partial<GlobalOptions>
 ): Promise<void> => {
-  if (!position) {
+  if (!position && position !== 0) {
     throw new Error('scrollPosition require a position value valid')
   }
 
@@ -30,9 +30,11 @@ export const scrollPosition = async (
 
   onStart?.({ offset, duration, endPosition })
 
-  await scrolling(endPosition, _options)
+  const completed = await scrolling(endPosition, _options)
 
-  onDone?.({ offset, duration, endPosition })
+  if (completed) {
+    onDone?.({ offset, duration, endPosition })
+  }
 }
 
 /**
@@ -58,8 +60,13 @@ export const scrollElement = async (
   }
 
   const endPosition = getPosition(element)
+  const { onStart, onDone } = mergeGlobalOptions(options)
 
-  await scrollPosition(endPosition, mergeGlobalOptions(options))
+  await scrollPosition(endPosition, {
+    ...options,
+    onStart: hookOptions => onStart?.({ ...hookOptions, element }),
+    onDone: hookOptions => onDone?.({ ...hookOptions, element })
+  })
 }
 
 /**
@@ -71,7 +78,7 @@ export const scrollElement = async (
 export const scrollTop = async (
   options?: Partial<GlobalOptions>
 ): Promise<void> => {
-  await scrollPosition({ x: 0, y: 0 }, mergeGlobalOptions(options))
+  await scrollPosition({ x: window.scrollX, y: 0 }, mergeGlobalOptions(options))
 }
 
 /**
@@ -86,15 +93,17 @@ export const scrollBottom = async (
   const body = document.body
   const html = document.documentElement
 
+  const documentHeight = Math.max(
+    body.scrollHeight,
+    body.offsetHeight,
+    html.scrollHeight,
+    html.clientHeight,
+    html.offsetHeight
+  )
+
   const endPosition = {
-    x: 0,
-    y: Math.max(
-      body.scrollHeight,
-      body.offsetHeight,
-      html.scrollHeight,
-      html.clientHeight,
-      html.offsetHeight
-    )
+    x: window.scrollX,
+    y: Math.max(0, documentHeight - html.clientHeight)
   }
 
   await scrollPosition(endPosition, mergeGlobalOptions(options))
@@ -109,7 +118,7 @@ export const scrollBottom = async (
 export const scrollLeft = async (
   options?: Partial<GlobalOptions>
 ): Promise<void> => {
-  await scrollPosition({ x: 0, y: 0 }, mergeGlobalOptions(options))
+  await scrollPosition({ x: 0, y: window.scrollY }, mergeGlobalOptions(options))
 }
 
 /**
@@ -124,15 +133,17 @@ export const scrollRight = async (
   const body = document.body
   const html = document.documentElement
 
+  const documentWidth = Math.max(
+    body.scrollWidth,
+    body.offsetWidth,
+    html.scrollWidth,
+    html.clientWidth,
+    html.offsetWidth
+  )
+
   const endPosition = {
-    x: Math.max(
-      body.scrollWidth,
-      body.offsetWidth,
-      html.scrollWidth,
-      html.clientWidth,
-      html.offsetWidth
-    ),
-    y: 0
+    x: Math.max(0, documentWidth - html.clientWidth),
+    y: window.scrollY
   }
 
   await scrollPosition(endPosition, mergeGlobalOptions(options))
