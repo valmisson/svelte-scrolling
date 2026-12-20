@@ -10,16 +10,30 @@ Version 1.x must not have breaking changes. The public API is every export of `s
 
 ## Commands
 
-| Command             | What it does                                                     |
-| ------------------- | ---------------------------------------------------------------- |
-| `npm install`       | Installs dependencies and activates the Git hooks (`prepare`)    |
-| `npm run lint`      | Biome over the repository: lint, format check and import order   |
-| `npm run format`    | Fixes formatting and import order with Biome                     |
-| `npm run typecheck` | TypeScript type check, without emitting files                    |
-| `npm run verify`    | `lint` and `typecheck`, the same checks as the `pre-commit` hook |
-| `npm run build`     | Compiles `src/` into `dist/`                                     |
+| Command                 | What it does                                                   |
+| ----------------------- | -------------------------------------------------------------- |
+| `npm install`           | Installs dependencies and activates the Git hooks (`prepare`)  |
+| `npm run lint`          | Biome over the repository: lint, format check and import order |
+| `npm run format`        | Fixes formatting and import order with Biome                   |
+| `npm run typecheck`     | TypeScript type check, without emitting files                  |
+| `npm run verify`        | `lint` and `typecheck`                                         |
+| `npm test`              | Unit tests, headless in Chromium (Vitest Browser Mode)         |
+| `npm run test:watch`    | Unit tests, rerun on change                                    |
+| `npm run test:coverage` | Unit tests with coverage; fails below 100%                     |
+| `npm run build`         | Compiles `src/` into `dist/`                                   |
 
-There are no unit tests yet. To check a change in a real app, run `npm run build` and `npm pack --pack-destination ..`, and install the generated `.tgz` in a Svelte app.
+The `pre-commit` hook runs `npm run verify` and `npm test`. The tests need Chromium: `npx playwright install chromium`.
+
+## Testing
+
+Read "Testing" in `CONTRIBUTING.md`. In short:
+
+- Tests sit next to the file they test (`src/**/name.test.ts`); shared helpers are in `test/helpers.ts`. Neither is part of the build.
+- Every change to `src/` keeps coverage at 100% of lines, functions and statements.
+- A bug fix starts with a test that fails without the fix.
+- No fixed sleeps: use `useFakeClock` and `runAnimation` for animations, and restore the page and global options after each test.
+
+To check a change in a real app, run `npm run build` and `npm pack --pack-destination ..`, and install the generated `.tgz` in a Svelte app.
 
 ## Source structure
 
@@ -32,6 +46,9 @@ There are no unit tests yet. To check a change in a real app, run `npm run build
 | `src/shared/`                   | Animation engine (`smoothScroll.ts`, `scrolling.ts`) and utilities (`utils.ts`)                                                                                            |
 | `src/store/index.ts`            | Element registry and default global options (Svelte stores)                                                                                                                |
 | `src/types/`                    | Public and internal types                                                                                                                                                  |
+| `src/**/*.test.ts`              | Unit tests, next to the file they test                                                                                                                                     |
+| `test/helpers.ts`               | Test helpers: fake animation clock, page fixtures, global options reset                                                                                                    |
+| `vitest.config.ts`              | Vitest Browser Mode, browsers and coverage threshold                                                                                                                       |
 | `.githooks/`                    | `pre-commit` and `commit-msg` hooks                                                                                                                                        |
 | `.github/`                      | Issue forms, pull request template, CI, pull request title and Release workflows, Dependabot, the security policy (`SECURITY.md`) and the release process (`RELEASING.md`) |
 | `.nvmrc`                        | Node.js version used in CI                                                                                                                                                 |

@@ -56,6 +56,12 @@ You need Node.js 22 or later and npm. The version used in CI is in [`.nvmrc`](.n
    npm install
    ```
 
+4. Install Chromium for the unit tests. On Linux, add `--with-deps` if the browser is missing system libraries.
+
+   ```bash
+   npx playwright install chromium
+   ```
+
 ### Project structure
 
 | Path             | Contents                                                                                       |
@@ -67,6 +73,8 @@ You need Node.js 22 or later and npm. The version used in CI is in [`.nvmrc`](.n
 | `src/shared/`    | Animation engine and utilities                                                                 |
 | `src/store/`     | Element registry and default options                                                           |
 | `src/types/`     | Types                                                                                          |
+
+Unit tests sit next to the file they test, as `name.test.ts`, and shared test helpers are in `test/helpers.ts`. Neither is part of the build.
 
 ### Trying your changes in an app
 
@@ -92,9 +100,25 @@ Use the file name that `npm pack` prints. If you can, check the change with both
 | `npm run lint`      | Biome: lint, format check and import order |
 | `npm run typecheck` | TypeScript type check                      |
 | `npm run verify`    | `lint` and `typecheck` together            |
+| `npm test`          | Unit tests, headless in Chromium           |
 | `npm run build`     | Compiles `src/` into `dist/`               |
 
-The `pre-commit` hook runs `npm run verify`, and CI runs every check on your pull request.
+The `pre-commit` hook runs `npm run verify` and `npm test`, and CI runs every check on your pull request.
+
+### Testing
+
+The library depends on layout and scrolling APIs, so the unit tests run in a real browser with [Vitest Browser Mode](https://vitest.dev/guide/browser/) and Playwright.
+
+```bash
+npm test               # headless run in Chromium
+npm run test:watch     # reruns on change
+npm run test:coverage  # fails below the coverage threshold
+```
+
+- Every change to `src/` comes with tests. Coverage must stay at 100% of lines, functions and statements, or `npm run test:coverage` and CI fail.
+- A bug fix starts with a test that fails without the fix.
+- Tests must be deterministic: no fixed sleeps. Animations run on fake timers (`useFakeClock` and `runAnimation` in `test/helpers.ts`), and each test cleans up the page and the global options it changed.
+- CI runs the tests on Svelte 4 and Svelte 5, in Chromium on pull requests and also in Firefox and WebKit on pushes to `develop` and `main`. To run another browser locally, install it with Playwright and run `npx vitest run --browser=firefox` (or `webkit`).
 
 ### Code style
 

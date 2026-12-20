@@ -24,3 +24,7 @@ yarn-error.log*
 
 # Optional editor config
 .vscode
+
+# Test coverage and failure screenshots
+coverage/
+.vitest/

@@ -1,0 +1,193 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  createPage,
+  createTarget,
+  resetGlobalOptions,
+  resetPage,
+  runAnimation,
+  useFakeClock
+} from '../../test/helpers'
+import setGlobalOptions, { getGlobalOptions } from '../internal/globalOptions'
+import scrollRef from './ScrollRef'
+import scrollTo from './ScrollTo'
+
+const createButton = (): HTMLButtonElement => {
+  const button = document.createElement('button')
+
+  document.body.append(button)
+
+  return button
+}
+
+// Errors thrown by the click handler surface as unhandled rejections.
+const nextUnhandledRejection = (): Promise<unknown> => {
+  return new Promise(resolve => {
+    const listener = (event: PromiseRejectionEvent) => {
+      event.preventDefault()
+      window.removeEventListener('unhandledrejection', listener)
+      resolve(event.reason)
+    }
+
+    window.addEventListener('unhandledrejection', listener)
+  })
+}
+
+describe('scrollTo', () => {
+  let target: HTMLElement
+  let ref: { destroy: () => void }
+
+  beforeEach(() => {
+    createPage()
+    useFakeClock()
+    target = createTarget(1200, 300)
+    ref = scrollRef(target, 'section')
+  })
+
+  afterEach(() => {
+    ref.destroy()
+    vi.useRealTimers()
+    resetGlobalOptions()
+    resetPage()
+  })
+
+  it('throws without options', () => {
+    expect(() => scrollTo(createButton(), '')).toThrow(
+      'scrollTo require a options'
+    )
+  })
+
+  it('throws without a reference', () => {
+    expect(() => scrollTo(createButton(), { ref: '' })).toThrow(
+      'scrollTo require a reference'
+    )
+  })
+
+  it('sets the href of anchors', () => {
+    const anchor = document.createElement('a')
+
+    scrollTo(anchor, 'section')
+
+    expect(anchor.getAttribute('href')).toBe('#section')
+    expect(anchor.style.cursor).toBe('')
+  })
+
+  it('sets a pointer cursor on other elements', () => {
+    const button = createButton()
+
+    scrollTo(button, 'section')
+
+    expect(button.style.cursor).toBe('pointer')
+  })
+
+  it('scrolls to the reference on click', async () => {
+    const button = createButton()
+
+    scrollTo(button, 'section')
+    button.click()
+    await runAnimation()
+
+    expect(window.scrollX).toBe(300)
+    expect(window.scrollY).toBe(1200)
+  })
+
+  it('scrolls to an element by id', async () => {
+    const button = createButton()
+
+    createTarget(2000, 0, 'other')
+    scrollTo(button, { ref: 'other', duration: 100 })
+    button.click()
+    await runAnimation()
+
+    expect(window.scrollY).toBe(2000)
+  })
+
+  it('applies the given options', async () => {
+    const button = createButton()
+
+    scrollTo(button, { ref: 'section', duration: 100, offset: -100 })
+    button.click()
+    await runAnimation()
+
+    expect(window.scrollY).toBe(1100)
+  })
+
+  it('uses the global options', async () => {
+    const button = createButton()
+
+    setGlobalOptions({ ...getGlobalOptions(), offset: -100 })
+    scrollTo(button, 'section')
+    button.click()
+    await runAnimation()
+
+    expect(window.scrollY).toBe(1100)
+  })
+
+  it('calls onStart before and onDone after the animation', async () => {
+    const button = createButton()
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      element: target,
+      offset: 0,
+      duration: 100,
+      endPosition: { x: 300, y: 1200 }
+    }
+
+    scrollTo(button, { ref: 'section', duration: 100, onStart, onDone })
+    button.click()
+
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).not.toHaveBeenCalled()
+
+    await runAnimation()
+
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
+
+  it('prevents the default action of the click', async () => {
+    const button = createButton()
+    const event = new MouseEvent('click', { cancelable: true })
+
+    scrollTo(button, 'section')
+    button.dispatchEvent(event)
+    await runAnimation()
+
+    expect(event.defaultPrevented).toBe(true)
+  })
+
+  it('keeps the default action of the click when passive', async () => {
+    const button = createButton()
+    const event = new MouseEvent('click', { cancelable: true })
+
+    scrollTo(button, { ref: 'section', passive: true })
+    button.dispatchEvent(event)
+    await runAnimation()
+
+    expect(event.defaultPrevented).toBe(false)
+  })
+
+  it('rejects when the reference is not found on click', async () => {
+    const button = createButton()
+    const rejection = nextUnhandledRejection()
+
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    scrollTo(button, 'missing')
+    button.click()
+
+    await expect(rejection).resolves.toEqual(
+      new Error("Element reference 'missing' not found")
+    )
+  })
+
+  it('stops listening when destroyed', async () => {
+    const button = createButton()
+    const onStart = vi.fn()
+
+    scrollTo(button, { ref: 'section', onStart }).destroy()
+    button.click()
+    await runAnimation()
+
+    expect(onStart).not.toHaveBeenCalled()
+    expect(window.scrollY).toBe(0)
+  })
+})
