@@ -95,15 +95,17 @@ export const scrollBottom = async (
   const body = document.body
   const html = document.documentElement
 
+  const documentHeight = Math.max(
+    body.scrollHeight,
+    body.offsetHeight,
+    html.scrollHeight,
+    html.clientHeight,
+    html.offsetHeight
+  )
+
   const endPosition = {
     x: 0,
-    y: Math.max(
-      body.scrollHeight,
-      body.offsetHeight,
-      html.scrollHeight,
-      html.clientHeight,
-      html.offsetHeight
-    )
+    y: Math.max(0, documentHeight - html.clientHeight)
   }
 
   await scrollPosition(endPosition, mergeGlobalOptions(options))
@@ -133,14 +135,16 @@ export const scrollRight = async (
   const body = document.body
   const html = document.documentElement
 
+  const documentWidth = Math.max(
+    body.scrollWidth,
+    body.offsetWidth,
+    html.scrollWidth,
+    html.clientWidth,
+    html.offsetWidth
+  )
+
   const endPosition = {
-    x: Math.max(
-      body.scrollWidth,
-      body.offsetWidth,
-      html.scrollWidth,
-      html.clientWidth,
-      html.offsetWidth
-    ),
+    x: Math.max(0, documentWidth - html.clientWidth),
     y: 0
   }
 
