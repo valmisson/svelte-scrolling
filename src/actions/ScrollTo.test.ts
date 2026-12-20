@@ -71,6 +71,20 @@ describe('scrollTo', () => {
     expect(anchor.style.cursor).toBe('')
   })
 
+  it('preserves valid id characters in the anchor href', () => {
+    const anchor = document.createElement('a')
+
+    scrollTo(anchor, 'about-us')
+
+    expect(anchor.getAttribute('href')).toBe('#about-us')
+  })
+
+  it('throws when the reference only contains sanitized-away characters', () => {
+    expect(() => scrollTo(createButton(), '---')).toThrow(
+      'scrollTo require a reference'
+    )
+  })
+
   it('sets a pointer cursor on other elements', () => {
     const button = createButton()
 
@@ -95,6 +109,17 @@ describe('scrollTo', () => {
 
     createTarget(2000, 0, 'other')
     scrollTo(button, { ref: 'other', duration: 100 })
+    button.click()
+    await runAnimation()
+
+    expect(window.scrollY).toBe(2000)
+  })
+
+  it('scrolls to an element by a raw id with valid id characters', async () => {
+    const button = createButton()
+
+    createTarget(2000, 0, 'about-us')
+    scrollTo(button, { ref: '#about-us', duration: 100 })
     button.click()
     await runAnimation()
 

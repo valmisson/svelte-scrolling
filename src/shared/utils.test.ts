@@ -10,6 +10,13 @@ describe('sanitize', () => {
   it('keeps lowercase letters and digits', () => {
     expect(sanitize('section1')).toBe('section1')
   })
+
+  it('keeps the legacy sanitization for scrollRef matching', () => {
+    expect(sanitize('#about-us')).toBe('aboutus')
+    expect(sanitize('section_1')).toBe('section1')
+    expect(sanitize('AboutUs')).toBe('aboutus')
+    expect(sanitize('seção')).toBe('seo')
+  })
 })
 
 describe('getElement', () => {
@@ -34,6 +41,38 @@ describe('getElement', () => {
     const element = createTarget(0, 0, 'section')
 
     expect(getElement([], 'section')).toBe(element)
+  })
+
+  it('finds ids containing valid HTML id characters', () => {
+    const cases = [
+      { reference: 'about-us', id: 'about-us' },
+      { reference: 'section_1', id: 'section_1' },
+      { reference: 'AboutUs', id: 'AboutUs' },
+      { reference: 'seção', id: 'seção' },
+      { reference: '#about-us', id: 'about-us' }
+    ]
+
+    for (const { reference, id } of cases) {
+      const element = createTarget(0, 0, id)
+
+      expect(getElement([], reference)).toBe(element)
+
+      resetPage()
+    }
+  })
+
+  it('matches a registered sanitized reference from a raw or hashed input', () => {
+    const node = createTarget(0)
+    const elements = [{ node, reference: 'aboutus' }]
+
+    expect(getElement(elements, 'about-us')).toBe(node)
+    expect(getElement(elements, '#AboutUs')).toBe(node)
+  })
+
+  it('falls back to the sanitized id after the raw id misses', () => {
+    const element = createTarget(0, 0, 'aboutus')
+
+    expect(getElement([], 'about-us')).toBe(element)
   })
 
   it('returns null when nothing matches', () => {
