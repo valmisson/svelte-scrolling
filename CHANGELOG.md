@@ -1,11 +1,3 @@
-## [Unreleased]
-
-### Bug Fixes
-
-* pass the resolved element to `onStart` and `onDone` in `scrollElement` ([#44](https://github.com/valmisson/svelte-scrolling/issues/44))
-
-
-
 ## [1.5.1](https://github.com/valmisson/svelte-scrolling/compare/v1.5.0...v1.5.1) (2024-12-03)
 
 
