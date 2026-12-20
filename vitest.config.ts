@@ -2,6 +2,17 @@ import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  resolve: {
+    // Vite's default client conditions plus the one that resolves the `#`
+    // subpath imports of package.json to the `.ts` files in `src/`, as in
+    // tsconfig.json.
+    conditions: [
+      'svelte-scrolling-source',
+      'module',
+      'browser',
+      'development|production'
+    ]
+  },
   test: {
     include: ['src/**/*.test.ts'],
     restoreMocks: true,

@@ -1,4 +1,4 @@
-import type { Coord, SmoothOptions } from '../types/options'
+import type { Coord, SmoothOptions } from '#types/options'
 
 const currentPosition = (
   start: number,

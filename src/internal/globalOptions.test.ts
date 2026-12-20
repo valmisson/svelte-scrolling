@@ -1,8 +1,8 @@
 import { cubicInOut } from 'svelte/easing'
 import { get } from 'svelte/store'
 import { afterEach, describe, expect, it } from 'vitest'
-import { linear, resetGlobalOptions } from '../../test/helpers'
-import { globalOptions } from '../store'
+import { globalOptions } from '#store/index'
+import { linear, resetGlobalOptions } from '#test/helpers'
 import setGlobalOptions, {
   getGlobalOptions,
   mergeGlobalOptions

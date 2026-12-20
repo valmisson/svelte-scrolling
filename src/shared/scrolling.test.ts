@@ -5,7 +5,7 @@ import {
   resetPage,
   runAnimation,
   useFakeClock
-} from '../../test/helpers'
+} from '#test/helpers'
 import scrolling from './scrolling'
 
 describe('scrolling', () => {

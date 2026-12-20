@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import scrollRef from '#actions/ScrollRef'
+import setGlobalOptions, { getGlobalOptions } from '#internal/globalOptions'
 import {
   createPage,
   createTarget,
@@ -7,9 +9,7 @@ import {
   resetPage,
   runAnimation,
   useFakeClock
-} from '../../test/helpers'
-import scrollRef from '../actions/ScrollRef'
-import setGlobalOptions, { getGlobalOptions } from '../internal/globalOptions'
+} from '#test/helpers'
 import {
   scrollBottom,
   scrollElement,

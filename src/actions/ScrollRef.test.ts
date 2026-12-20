@@ -1,8 +1,8 @@
 import { get } from 'svelte/store'
 import { afterEach, describe, expect, it } from 'vitest'
-import { createTarget, resetPage } from '../../test/helpers'
-import { getElement } from '../shared/utils'
-import { elements } from '../store'
+import { getElement } from '#shared/utils'
+import { elements } from '#store/index'
+import { createTarget, resetPage } from '#test/helpers'
 import scrollRef from './ScrollRef'
 
 describe('scrollRef', () => {

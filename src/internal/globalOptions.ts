@@ -1,6 +1,6 @@
 import { get } from 'svelte/store'
-import { globalOptions } from '../store'
-import type { GlobalOptions } from '../types/options'
+import { globalOptions } from '#store/index'
+import type { GlobalOptions } from '#types/options'
 
 const globalOpts = get(globalOptions)
 

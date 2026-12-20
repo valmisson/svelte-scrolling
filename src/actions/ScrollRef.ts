@@ -1,6 +1,6 @@
 import { get } from 'svelte/store'
-import { sanitize } from '../shared/utils'
-import { elements } from '../store'
+import { sanitize } from '#shared/utils'
+import { elements } from '#store/index'
 
 /**
  * Adds a reference to the elements that `scrollTo` should scroll
