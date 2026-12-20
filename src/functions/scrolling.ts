@@ -1,8 +1,8 @@
 import { get } from 'svelte/store'
-import { elements } from '../store'
 import { mergeGlobalOptions } from '../internal/globalOptions'
-import { getElement, getPosition, sanitize } from '../shared/utils'
 import scrolling from '../shared/scrolling'
+import { getElement, getPosition, sanitize } from '../shared/utils'
+import { elements } from '../store'
 import type { Coord, GlobalOptions } from '../types/options'
 
 /**

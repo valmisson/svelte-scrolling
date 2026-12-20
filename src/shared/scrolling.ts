@@ -1,5 +1,5 @@
-import smoothScroll from './smoothScroll'
 import type { Coord, GlobalOptions } from '../types/options'
+import smoothScroll from './smoothScroll'
 
 const scrolling = async (
   coord: Coord,
@@ -12,20 +12,23 @@ const scrolling = async (
   const endX = coord.x + offset
   const endY = coord.y + offset
 
-  await smoothScroll({
-    start: {
-      x: startX,
-      y: startY
+  await smoothScroll(
+    {
+      start: {
+        x: startX,
+        y: startY
+      },
+      end: {
+        x: endX,
+        y: endY
+      },
+      duration,
+      easing
     },
-    end: {
-      x: endX,
-      y: endY
-    },
-    duration,
-    easing
-  }, (coord: Coord) => {
-    window.scroll(coord.x, coord.y)
-  })
+    (coord: Coord) => {
+      window.scroll(coord.x, coord.y)
+    }
+  )
 }
 
 export default scrolling

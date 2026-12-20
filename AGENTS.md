@@ -10,30 +10,31 @@ Version 1.x must not have breaking changes. The public API is every export of `s
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `npm install` | Installs dependencies and activates the Git hooks (`prepare`) |
-| `npm run lint` | ESLint over the repository |
-| `npm run typecheck` | TypeScript type check, without emitting files |
-| `npm run verify` | `lint` and `typecheck`, the same checks as the `pre-commit` hook |
-| `npm run build` | Compiles `src/` into `dist/` |
+| Command             | What it does                                                     |
+| ------------------- | ---------------------------------------------------------------- |
+| `npm install`       | Installs dependencies and activates the Git hooks (`prepare`)    |
+| `npm run lint`      | Biome over the repository: lint, format check and import order   |
+| `npm run format`    | Fixes formatting and import order with Biome                     |
+| `npm run typecheck` | TypeScript type check, without emitting files                    |
+| `npm run verify`    | `lint` and `typecheck`, the same checks as the `pre-commit` hook |
+| `npm run build`     | Compiles `src/` into `dist/`                                     |
 
 There are no unit tests yet. To check a change in a real app, run `npm run build` and `npm pack --pack-destination ..`, and install the generated `.tgz` in a Svelte app.
 
 ## Source structure
 
-| Path | Contents |
-| --- | --- |
-| `src/index.ts` | Public API |
-| `src/actions/` | `scrollTo` and `scrollRef` Svelte actions |
-| `src/functions/scrolling.ts` | `scrollTop`, `scrollBottom`, `scrollLeft`, `scrollRight`, `scrollElement` and `scrollPosition` |
-| `src/internal/globalOptions.ts` | Global options: read, merge and `setGlobalOptions` |
-| `src/shared/` | Animation engine (`smoothScroll.ts`, `scrolling.ts`) and utilities (`utils.ts`) |
-| `src/store/index.ts` | Element registry and default global options (Svelte stores) |
-| `src/types/` | Public and internal types |
-| `.githooks/` | `pre-commit` and `commit-msg` hooks |
-| `.github/` | Issue forms, pull request template, CI, pull request title and Release workflows, Dependabot, the security policy (`SECURITY.md`) and the release process (`RELEASING.md`) |
-| `.nvmrc` | Node.js version used in CI |
+| Path                            | Contents                                                                                                                                                                   |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/index.ts`                  | Public API                                                                                                                                                                 |
+| `src/actions/`                  | `scrollTo` and `scrollRef` Svelte actions                                                                                                                                  |
+| `src/functions/scrolling.ts`    | `scrollTop`, `scrollBottom`, `scrollLeft`, `scrollRight`, `scrollElement` and `scrollPosition`                                                                             |
+| `src/internal/globalOptions.ts` | Global options: read, merge and `setGlobalOptions`                                                                                                                         |
+| `src/shared/`                   | Animation engine (`smoothScroll.ts`, `scrolling.ts`) and utilities (`utils.ts`)                                                                                            |
+| `src/store/index.ts`            | Element registry and default global options (Svelte stores)                                                                                                                |
+| `src/types/`                    | Public and internal types                                                                                                                                                  |
+| `.githooks/`                    | `pre-commit` and `commit-msg` hooks                                                                                                                                        |
+| `.github/`                      | Issue forms, pull request template, CI, pull request title and Release workflows, Dependabot, the security policy (`SECURITY.md`) and the release process (`RELEASING.md`) |
+| `.nvmrc`                        | Node.js version used in CI                                                                                                                                                 |
 
 Do not edit by hand:
 
@@ -44,7 +45,7 @@ Do not edit by hand:
 ## Code conventions
 
 - Follow `CONTRIBUTING.md` ("Code style") and match the surrounding code.
-- ESLint ([`eslint-config-std`](https://www.npmjs.com/package/eslint-config-std), JavaScript Standard Style, plus `typescript-eslint`): 2-space indentation, single quotes, no semicolons at the end of statements, a space before function parentheses.
+- [Biome](https://biomejs.dev/) (`biome.json`) lints, formats and sorts imports: 2-space indentation, single quotes, no semicolons at the end of statements, no trailing commas, no parentheses around a single arrow function parameter. Run `npm run format` instead of formatting by hand.
 - TypeScript runs in `strict` mode with `verbatimModuleSyntax`: import types with `import type`.
 - Public functions and actions have a JSDoc comment describing their parameters.
 - Code, comments, identifiers and error messages are in English.

@@ -21,11 +21,11 @@ yarn add -D svelte-scrolling
 
 ## Compatibility
 
-| | Supported |
-| --- | --- |
-| Svelte | 4 and 5 |
-| SvelteKit | Yes |
-| SSR | The actions and functions scroll the page in the browser only: call the functions from event handlers or `onMount`, never while the component is rendered on the server. |
+|           | Supported                                                                                                                                                                |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Svelte    | 4 and 5                                                                                                                                                                  |
+| SvelteKit | Yes                                                                                                                                                                      |
+| SSR       | The actions and functions scroll the page in the browser only: call the functions from event handlers or `onMount`, never while the component is rendered on the server. |
 
 The examples use the Svelte 5 syntax. In Svelte 4, write `on:click` instead of `onclick`.
 
@@ -59,7 +59,7 @@ Accepts as parameter only the element reference or all global options:
 
 - `ref`: Element reference.
 
-*To set the global options, the `ref` property is required*
+_To set the global options, the `ref` property is required_
 
 #### `scrollRef={reference}`
 
@@ -131,14 +131,14 @@ Scroll to a position on the page
 
 ### Global Options
 
-| Property | Type | Default | Description |
-|:--------:|:----:|:-------:|:-----------:|
-| `duration` | `number` | `500` | Duration (in milliseconds) of the animation. |
-| `offset` | `number` | `0` | Offset that should be applied when scrolling. |
-| `easing` | `(t: number) => number` | `cubicInOut` | Easing function to be used when animating. Use any easing from [`svelte/easing`][svelte-easing] or a custom easing function. |
-| `passive` | `boolean` | `false` | A boolean value that, if true, indicates that the function specified by listener will never call preventDefault(). |
-| `onStart` | `(options) => void` | `noop` | A callback function that should be called when scrolling has started. Receives the element, offset, duration and endPosition as a parameter. |
-| `onDone` | `(options) => void` | `noop` | A callback function that should be called when scrolling has finished. Receives the element, offset, duration and endPosition as a parameter. |
+|  Property  |          Type           |   Default    |                                                                  Description                                                                  |
+| :--------: | :---------------------: | :----------: | :-------------------------------------------------------------------------------------------------------------------------------------------: |
+| `duration` |        `number`         |    `500`     |                                                 Duration (in milliseconds) of the animation.                                                  |
+|  `offset`  |        `number`         |     `0`      |                                                 Offset that should be applied when scrolling.                                                 |
+|  `easing`  | `(t: number) => number` | `cubicInOut` |         Easing function to be used when animating. Use any easing from [`svelte/easing`][svelte-easing] or a custom easing function.          |
+| `passive`  |        `boolean`        |   `false`    |              A boolean value that, if true, indicates that the function specified by listener will never call preventDefault().               |
+| `onStart`  |   `(options) => void`   |    `noop`    | A callback function that should be called when scrolling has started. Receives the element, offset, duration and endPosition as a parameter.  |
+|  `onDone`  |   `(options) => void`   |    `noop`    | A callback function that should be called when scrolling has finished. Receives the element, offset, duration and endPosition as a parameter. |
 
 ### Override global options
 
@@ -161,10 +161,10 @@ The changes in each version are in [CHANGELOG.md](CHANGELOG.md).
 Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you start.
 
 ## License
+
 [MIT](LICENSE)
 
 Copyright (c) 2021-present, Valmisson Grizorte
-
 
 [ci-shields]: https://github.com/valmisson/svelte-scrolling/actions/workflows/ci.yml/badge.svg
 [npm-shields]: https://img.shields.io/npm/v/svelte-scrolling.svg

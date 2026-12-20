@@ -2,9 +2,7 @@ import type { Coord } from 'src/types/options'
 import type { ElementReference } from '../types/reference'
 
 export const sanitize = (hash: string): string => {
-  return hash
-    .replace(/[^A-Z0-9]/gi, '')
-    .toLowerCase()
+  return hash.replace(/[^A-Z0-9]/gi, '').toLowerCase()
 }
 
 export const getElement = (
@@ -22,8 +20,6 @@ export const getElement = (
   return element.node
 }
 
-export const getPosition = (
-  element: HTMLElement
-): Coord => {
+export const getPosition = (element: HTMLElement): Coord => {
   return { y: element.offsetTop, x: element.offsetLeft }
 }
