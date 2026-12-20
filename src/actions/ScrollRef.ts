@@ -1,4 +1,3 @@
-import { get } from 'svelte/store'
 import { sanitize } from '#shared/utils'
 import { elements } from '#store/index'
 
@@ -13,16 +12,16 @@ const scrollRef = (node: HTMLElement, reference: string) => {
     throw new Error('scrollRef require a reference')
   }
 
-  const elementsList = get(elements)
-
-  elementsList.push({
+  const entry = {
     node,
     reference: sanitize(reference)
-  })
+  }
+
+  elements.update(list => [...list, entry])
 
   return {
     destroy() {
-      elementsList.length = 0 // empty the elements list
+      elements.update(list => list.filter(item => item !== entry))
     }
   }
 }
