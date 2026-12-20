@@ -90,6 +90,21 @@ describe('scrollTo', () => {
     expect(window.scrollY).toBe(1200)
   })
 
+  it('scrolls to a remaining reference after another scrollRef is destroyed', async () => {
+    const otherTarget = createTarget(2000, 0)
+    const otherRef = scrollRef(otherTarget, 'other')
+    otherRef.destroy()
+
+    const button = createButton()
+
+    scrollTo(button, 'section')
+    button.click()
+    await runAnimation()
+
+    expect(window.scrollX).toBe(300)
+    expect(window.scrollY).toBe(1200)
+  })
+
   it('scrolls to an element by id', async () => {
     const button = createButton()
 

@@ -5,8 +5,6 @@ import { getElement, getPosition, sanitize } from '#shared/utils'
 import { elements } from '#store/index'
 import type { ScrollToOptions } from '#types/options'
 
-const elementsList = get(elements)
-
 // handle with scrolling
 const handle = async (
   event: Event,
@@ -20,7 +18,7 @@ const handle = async (
   const offset = options.offset!
   const easing = options.easing!
 
-  const element = getElement(elementsList, ref)
+  const element = getElement(get(elements), ref)
 
   if (!element) {
     throw new Error(`Element reference '${ref}' not found`)

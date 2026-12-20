@@ -127,6 +127,22 @@ describe('scrollElement', () => {
     ref.destroy()
   })
 
+  it('scrolls to a remaining reference after another scrollRef is destroyed', async () => {
+    const refA = scrollRef(createTarget(600, 0), 'sectiona')
+    const refB = scrollRef(createTarget(1200, 300), 'sectionb')
+
+    try {
+      refA.destroy()
+
+      await finish(scrollElement('sectionb', { duration: 100 }))
+
+      expect(window.scrollX).toBe(300)
+      expect(window.scrollY).toBe(1200)
+    } finally {
+      refB.destroy()
+    }
+  })
+
   it('scrolls to an element by id', async () => {
     createTarget(1200, 0, 'section')
 
