@@ -5,8 +5,7 @@ import {
   assignDefined,
   getElement,
   getPosition,
-  normalizeReference,
-  sanitize
+  normalizeReference
 } from '#shared/utils'
 import { elements } from '#store/index'
 import type { ScrollToOptions } from '#types/options'
@@ -63,7 +62,7 @@ const scrollTo = (node: HTMLElement, options: string | ScrollToOptions) => {
     opts = assignDefined(opts, options)
   }
 
-  if (!opts.ref || !sanitize(opts.ref)) {
+  if (!opts.ref || !normalizeReference(opts.ref)) {
     throw new Error('scrollTo require a reference')
   }
 

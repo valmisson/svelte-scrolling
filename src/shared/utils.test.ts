@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   createNestedTarget,
   createPage,
@@ -54,6 +54,8 @@ describe('getElement', () => {
       { reference: 'section_1', id: 'section_1' },
       { reference: 'AboutUs', id: 'AboutUs' },
       { reference: 'seção', id: 'seção' },
+      { reference: '概要', id: '概要' },
+      { reference: '#概要', id: '概要' },
       { reference: '#about-us', id: 'about-us' }
     ]
 
@@ -78,6 +80,31 @@ describe('getElement', () => {
     const element = createTarget(0, 0, 'aboutus')
 
     expect(getElement([], 'about-us')).toBe(element)
+  })
+
+  it('skips registry matching and empty id lookup when sanitized reference is empty', () => {
+    const node = createTarget(0)
+    const getElementById = vi.spyOn(document, 'getElementById')
+
+    expect(getElement([{ node, reference: '' }], '概要')).toBeNull()
+    expect(getElementById).toHaveBeenCalledTimes(1)
+    expect(getElementById).toHaveBeenCalledWith('概要')
+  })
+
+  it('does not repeat getElementById when raw and sanitized references match', () => {
+    const getElementById = vi.spyOn(document, 'getElementById')
+
+    expect(getElement([], 'missing')).toBeNull()
+    expect(getElementById).toHaveBeenCalledTimes(1)
+    expect(getElementById).toHaveBeenCalledWith('missing')
+  })
+
+  it('returns null without calling getElementById for empty or hash-only references', () => {
+    const getElementById = vi.spyOn(document, 'getElementById')
+
+    expect(getElement([], '')).toBeNull()
+    expect(getElement([], '#')).toBeNull()
+    expect(getElementById).not.toHaveBeenCalled()
   })
 
   it('returns null when nothing matches', () => {

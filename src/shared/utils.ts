@@ -14,20 +14,29 @@ export const getElement = (
   reference: string
 ): HTMLElement | null => {
   const sanitizedReference = sanitize(reference)
-  const element = elementsList.find(el => {
-    return el.reference === sanitizedReference
-  })
 
-  if (element) {
-    return element.node
+  if (sanitizedReference) {
+    const element = elementsList.find(el => {
+      return el.reference === sanitizedReference
+    })
+
+    if (element) {
+      return element.node
+    }
   }
 
   const rawReference = normalizeReference(reference)
+  const rawElement = rawReference ? document.getElementById(rawReference) : null
 
-  return (
-    document.getElementById(rawReference) ??
-    document.getElementById(sanitizedReference)
-  )
+  if (rawElement) {
+    return rawElement
+  }
+
+  if (sanitizedReference && sanitizedReference !== rawReference) {
+    return document.getElementById(sanitizedReference)
+  }
+
+  return null
 }
 
 export const getPosition = (element: HTMLElement): Coord => {
