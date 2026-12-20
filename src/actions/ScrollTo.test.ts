@@ -137,6 +137,29 @@ describe('scrollTo', () => {
     expect(window.scrollY).toBe(1100)
   })
 
+  it('ignores explicit undefined options', async () => {
+    const button = createButton()
+    const onDone = vi.fn()
+
+    setGlobalOptions({ ...getGlobalOptions(), offset: -100, onDone })
+    scrollTo(button, {
+      ref: 'section',
+      duration: undefined,
+      offset: undefined,
+      easing: undefined,
+      passive: undefined,
+      onStart: undefined,
+      onDone: undefined
+    })
+    button.click()
+    await runAnimation()
+
+    expect(window.scrollY).toBe(1100)
+    expect(onDone).toHaveBeenCalledWith(
+      expect.objectContaining({ duration: 500, offset: -100 })
+    )
+  })
+
   it('calls onStart before and onDone after the animation', async () => {
     const button = createButton()
     const onStart = vi.fn()

@@ -1,4 +1,5 @@
 import { get } from 'svelte/store'
+import { assignDefined } from '#shared/utils'
 import { globalOptions } from '#store/index'
 import type { GlobalOptions } from '#types/options'
 
@@ -9,7 +10,7 @@ export const getGlobalOptions = (): GlobalOptions => {
 }
 
 export const mergeGlobalOptions = (options?: Partial<GlobalOptions>) => {
-  return Object.assign({}, globalOpts, options)
+  return assignDefined({ ...globalOpts }, options)
 }
 
 /**
@@ -19,7 +20,7 @@ export const mergeGlobalOptions = (options?: Partial<GlobalOptions>) => {
  */
 
 const setGlobalOptions = (options: Partial<GlobalOptions>): void => {
-  globalOptions.update(() => Object.assign(globalOpts, options))
+  globalOptions.update(() => assignDefined(globalOpts, options))
 }
 
 export default setGlobalOptions

@@ -1,7 +1,7 @@
 import { get } from 'svelte/store'
 import { getGlobalOptions } from '#internal/globalOptions'
 import scrolling from '#shared/scrolling'
-import { getElement, getPosition, sanitize } from '#shared/utils'
+import { assignDefined, getElement, getPosition, sanitize } from '#shared/utils'
 import { elements } from '#store/index'
 import type { ScrollToOptions } from '#types/options'
 
@@ -51,7 +51,7 @@ const scrollTo = (node: HTMLElement, options: string | ScrollToOptions) => {
 
   typeof options === 'string'
     ? (opts.ref = options)
-    : (opts = Object.assign(opts, options))
+    : (opts = assignDefined(opts, options))
 
   opts.ref = sanitize(opts.ref)
 

@@ -23,3 +23,20 @@ export const getElement = (
 export const getPosition = (element: HTMLElement): Coord => {
   return { y: element.offsetTop, x: element.offsetLeft }
 }
+
+// Copy the keys a caller actually set, so an explicit `undefined` from a
+// forwarded optional prop does not overwrite a default or global value.
+export const assignDefined = <T extends object>(
+  target: T,
+  source?: Partial<T>
+): T => {
+  if (!source) return target
+
+  for (const [key, value] of Object.entries(source)) {
+    if (value !== undefined) {
+      ;(target as Record<string, unknown>)[key] = value
+    }
+  }
+
+  return target
+}

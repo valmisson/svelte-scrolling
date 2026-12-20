@@ -106,6 +106,33 @@ describe('scrollPosition', () => {
     )
   })
 
+  it('ignores explicit undefined options', async () => {
+    const onDone = vi.fn()
+
+    setGlobalOptions({
+      ...getGlobalOptions(),
+      duration: 100,
+      offset: -100,
+      onDone
+    })
+
+    await finish(
+      scrollPosition(1000, {
+        duration: undefined,
+        offset: undefined,
+        easing: undefined,
+        passive: undefined,
+        onStart: undefined,
+        onDone: undefined
+      })
+    )
+
+    expect(window.scrollY).toBe(900)
+    expect(onDone).toHaveBeenCalledWith(
+      expect.objectContaining({ duration: 100, offset: -100 })
+    )
+  })
+
   it('throws for invalid positions', async () => {
     for (const position of [undefined, null, Number.NaN]) {
       await expect(
