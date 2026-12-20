@@ -53,7 +53,7 @@ The examples use the Svelte 5 syntax. In Svelte 4, write `on:click` instead of `
 
 #### `scrollTo={reference | options}`
 
-This action listens for click (touchstart) events and scrolls to elements with smooth animation. The element to scroll to must be referenced using the `scrollRef` action or `id`.
+This action listens for click events and scrolls to elements with smooth animation. The element to scroll to must be referenced using the `scrollRef` action or `id`.
 
 Accepts as parameter only the element reference or all global options:
 
