@@ -55,6 +55,29 @@ describe('smoothScroll', () => {
     expect(callback).toHaveBeenLastCalledWith({ x: 100, y: 200 })
   })
 
+  it('finishes a zero-duration scroll in one frame at the end', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(0)
+    const callback = vi.fn()
+
+    const done = smoothScroll(
+      {
+        start: { x: 0, y: 0 },
+        end: { x: 0, y: 500 },
+        duration: 0,
+        easing: linear
+      },
+      callback
+    )
+
+    vi.advanceTimersToNextFrame()
+
+    expect(callback).toHaveBeenCalledTimes(1)
+    expect(callback).toHaveBeenLastCalledWith({ x: 0, y: 500 })
+
+    await runAnimation()
+    await done
+  })
+
   it('resolves at the end position after the duration', async () => {
     const callback = vi.fn()
 
