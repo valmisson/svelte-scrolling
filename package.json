@@ -10,6 +10,14 @@
   "files": [
     "dist"
   ],
+  "imports": {
+    "#test/*": "./test/*.ts",
+    "#*": {
+      "svelte-scrolling-source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "scripts": {
     "build": "tsc --build",
     "lint": "biome check .",

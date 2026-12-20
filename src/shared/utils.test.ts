@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { createPage, createTarget, resetPage } from '../../test/helpers'
+import { createPage, createTarget, resetPage } from '#test/helpers'
 import { getElement, getPosition, sanitize } from './utils'
 
 describe('sanitize', () => {

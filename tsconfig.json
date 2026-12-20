@@ -4,6 +4,9 @@
   "exclude": ["node_modules/*", "dist/*", "src/**/*.test.ts"],
   "compilerOptions": {
     "rootDir": "src",
+    // Resolves the `#` subpath imports of package.json to the `.ts` files in
+    // `src/` instead of the built files in `dist/`.
+    "customConditions": ["svelte-scrolling-source"],
     "declaration": true,
     "outDir": "dist",
     "sourceMap": false,

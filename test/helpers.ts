@@ -1,7 +1,5 @@
 import { vi } from 'vitest'
-import setGlobalOptions, {
-  getGlobalOptions
-} from '../src/internal/globalOptions'
+import setGlobalOptions, { getGlobalOptions } from '#internal/globalOptions'
 
 const defaultOptions = { ...getGlobalOptions() }
 

@@ -1,9 +1,9 @@
 import { get } from 'svelte/store'
-import { getGlobalOptions } from '../internal/globalOptions'
-import scrolling from '../shared/scrolling'
-import { getElement, getPosition, sanitize } from '../shared/utils'
-import { elements } from '../store'
-import type { ScrollToOptions } from '../types/options'
+import { getGlobalOptions } from '#internal/globalOptions'
+import scrolling from '#shared/scrolling'
+import { getElement, getPosition, sanitize } from '#shared/utils'
+import { elements } from '#store/index'
+import type { ScrollToOptions } from '#types/options'
 
 const elementsList = get(elements)
 

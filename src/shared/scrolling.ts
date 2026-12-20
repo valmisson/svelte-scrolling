@@ -1,4 +1,4 @@
-import type { Coord, GlobalOptions } from '../types/options'
+import type { Coord, GlobalOptions } from '#types/options'
 import smoothScroll from './smoothScroll'
 
 const scrolling = async (
