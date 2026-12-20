@@ -17,7 +17,7 @@ import {
   scrollPosition,
   scrollRight,
   scrollTop
-} from './scrolling'
+} from './scrolling.js'
 
 // Runs a scroll function until its animation ends.
 const finish = async (scroll: Promise<void>): Promise<void> => {
