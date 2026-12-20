@@ -60,8 +60,13 @@ export const scrollElement = async (
   }
 
   const endPosition = getPosition(element)
+  const { onStart, onDone } = mergeGlobalOptions(options)
 
-  await scrollPosition(endPosition, mergeGlobalOptions(options))
+  await scrollPosition(endPosition, {
+    ...options,
+    onStart: hookOptions => onStart?.({ ...hookOptions, element }),
+    onDone: hookOptions => onDone?.({ ...hookOptions, element })
+  })
 }
 
 /**
