@@ -16,7 +16,7 @@ export const scrollPosition = async (
   position: Coord | number,
   options?: Partial<GlobalOptions>
 ): Promise<void> => {
-  if (!position) {
+  if (!position && position !== 0) {
     throw new Error('scrollPosition require a position value valid')
   }
 

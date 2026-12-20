@@ -44,6 +44,15 @@ describe('scrollPosition', () => {
     expect(window.scrollY).toBe(1000)
   })
 
+  it('scrolls to zero', async () => {
+    window.scroll(0, 1000)
+
+    await finish(scrollPosition(0, { duration: 100 }))
+
+    expect(window.scrollX).toBe(0)
+    expect(window.scrollY).toBe(0)
+  })
+
   it('scrolls to coordinates', async () => {
     await finish(scrollPosition({ x: 300, y: 1000 }, { duration: 100 }))
 
@@ -97,10 +106,12 @@ describe('scrollPosition', () => {
     )
   })
 
-  it('throws without a position', async () => {
-    await expect(
-      scrollPosition(undefined as unknown as number)
-    ).rejects.toThrow('scrollPosition require a position value valid')
+  it('throws for invalid positions', async () => {
+    for (const position of [undefined, null, Number.NaN]) {
+      await expect(
+        scrollPosition(position as unknown as number)
+      ).rejects.toThrow('scrollPosition require a position value valid')
+    }
   })
 })
 
