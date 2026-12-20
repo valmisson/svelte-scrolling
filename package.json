@@ -25,7 +25,7 @@
   "devDependencies": {
     "@tsconfig/svelte": "^5.0.4",
     "conventional-changelog-cli": "^5.0.0",
-    "eslint": "^9.16.0",
+    "eslint": "^10.17.0",
     "eslint-config-std": "^1.0.0",
     "eslint-plugin-svelte": "^3.24.1",
     "globals": "^17.15.0",
