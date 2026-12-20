@@ -1,5 +1,6 @@
 #!/bin/sh
-# Runs the same lint and type checks as CI before each commit. They run over
-# the working tree, not only over the staged files.
+# Runs the same lint and type checks as CI before each commit, and then the
+# unit tests in Chromium. They run over the working tree, not only over the
+# staged files.
 
-exec npm run --silent verify
+npm run --silent verify && exec npm run --silent test

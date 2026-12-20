@@ -14,7 +14,10 @@
     "build": "tsc --build",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run --browser=chromium",
+    "test:watch": "vitest --browser=chromium",
+    "test:coverage": "vitest run --browser=chromium --coverage",
     "verify": "npm run lint && npm run typecheck",
     "version": "conventional-changelog -p angular -i CHANGELOG.md -s -r 1 && git add CHANGELOG.md",
     "prepare": "git config core.hooksPath .githooks || true",
@@ -26,9 +29,13 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@tsconfig/svelte": "^5.0.4",
+    "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
     "conventional-changelog-cli": "^5.0.0",
+    "playwright": "^1.66.1",
     "svelte": "^5.5.2",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "repository": {
     "type": "git",

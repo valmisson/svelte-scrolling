@@ -1,0 +1,196 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  createPage,
+  createTarget,
+  maxScroll,
+  resetGlobalOptions,
+  resetPage,
+  runAnimation,
+  useFakeClock
+} from '../../test/helpers'
+import scrollRef from '../actions/ScrollRef'
+import setGlobalOptions, { getGlobalOptions } from '../internal/globalOptions'
+import {
+  scrollBottom,
+  scrollElement,
+  scrollLeft,
+  scrollPosition,
+  scrollRight,
+  scrollTop
+} from './scrolling'
+
+// Runs a scroll function until its animation ends.
+const finish = async (scroll: Promise<void>): Promise<void> => {
+  await runAnimation()
+  await scroll
+}
+
+beforeEach(() => {
+  createPage()
+  useFakeClock()
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  resetGlobalOptions()
+  resetPage()
+})
+
+describe('scrollPosition', () => {
+  it('scrolls vertically to a number', async () => {
+    await finish(scrollPosition(1000, { duration: 100 }))
+
+    expect(window.scrollX).toBe(0)
+    expect(window.scrollY).toBe(1000)
+  })
+
+  it('scrolls to coordinates', async () => {
+    await finish(scrollPosition({ x: 300, y: 1000 }, { duration: 100 }))
+
+    expect(window.scrollX).toBe(300)
+    expect(window.scrollY).toBe(1000)
+  })
+
+  it('applies the offset', async () => {
+    await finish(scrollPosition(1000, { duration: 100, offset: -100 }))
+
+    expect(window.scrollY).toBe(900)
+  })
+
+  it('calls onStart before and onDone after the animation', async () => {
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 0,
+      duration: 100,
+      endPosition: { x: 300, y: 1000 }
+    }
+
+    const scroll = scrollPosition(
+      { x: 300, y: 1000 },
+      { duration: 100, onStart, onDone }
+    )
+
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).not.toHaveBeenCalled()
+
+    await finish(scroll)
+
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
+
+  it('uses the global options', async () => {
+    const onDone = vi.fn()
+
+    setGlobalOptions({
+      ...getGlobalOptions(),
+      duration: 100,
+      offset: -100,
+      onDone
+    })
+
+    await finish(scrollPosition(1000))
+
+    expect(window.scrollY).toBe(900)
+    expect(onDone).toHaveBeenCalledWith(
+      expect.objectContaining({ duration: 100, offset: -100 })
+    )
+  })
+
+  it('throws without a position', async () => {
+    await expect(
+      scrollPosition(undefined as unknown as number)
+    ).rejects.toThrow('scrollPosition require a position value valid')
+  })
+})
+
+describe('scrollElement', () => {
+  it('scrolls to an element registered with scrollRef', async () => {
+    const ref = scrollRef(createTarget(1200, 300), 'section')
+
+    await finish(scrollElement('section', { duration: 100 }))
+
+    expect(window.scrollX).toBe(300)
+    expect(window.scrollY).toBe(1200)
+
+    ref.destroy()
+  })
+
+  it('scrolls to an element by id', async () => {
+    createTarget(1200, 0, 'section')
+
+    await finish(scrollElement('section', { duration: 100 }))
+
+    expect(window.scrollY).toBe(1200)
+  })
+
+  it('passes the options to the animation', async () => {
+    const onDone = vi.fn()
+
+    createTarget(1200, 0, 'section')
+
+    await finish(
+      scrollElement('section', { duration: 100, offset: -100, onDone })
+    )
+
+    expect(window.scrollY).toBe(1100)
+    expect(onDone).toHaveBeenCalledWith(
+      expect.objectContaining({
+        offset: -100,
+        duration: 100,
+        endPosition: { x: 0, y: 1200 }
+      })
+    )
+  })
+
+  it('throws when the reference is not found', async () => {
+    await expect(scrollElement('missing')).rejects.toThrow(
+      "Element reference 'missing' not found"
+    )
+  })
+
+  it('throws without a valid reference', async () => {
+    await expect(scrollElement('')).rejects.toThrow(
+      'scrollElement require a reference valid'
+    )
+    await expect(scrollElement(1 as unknown as string)).rejects.toThrow(
+      'scrollElement require a reference valid'
+    )
+  })
+})
+
+describe('scrollTop', () => {
+  it('scrolls to the top of the page', async () => {
+    window.scroll(0, 1000)
+
+    await finish(scrollTop({ duration: 100 }))
+
+    expect(window.scrollY).toBe(0)
+  })
+})
+
+describe('scrollBottom', () => {
+  it('scrolls to the end of the page', async () => {
+    await finish(scrollBottom({ duration: 100 }))
+
+    expect(window.scrollY).toBe(maxScroll().y)
+  })
+})
+
+describe('scrollLeft', () => {
+  it('scrolls to the left of the page', async () => {
+    window.scroll(1000, 0)
+
+    await finish(scrollLeft({ duration: 100 }))
+
+    expect(window.scrollX).toBe(0)
+  })
+})
+
+describe('scrollRight', () => {
+  it('scrolls to the right of the page', async () => {
+    await finish(scrollRight({ duration: 100 }))
+
+    expect(window.scrollX).toBe(maxScroll().x)
+  })
+})
