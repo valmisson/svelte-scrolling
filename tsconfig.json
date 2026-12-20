@@ -3,9 +3,10 @@
   "include": ["src/**/*.ts", "src/**/*.js", "src/**/*.d.ts"],
   "exclude": ["node_modules/*", "dist/*"],
   "compilerOptions": {
-    "baseUrl": ".",
+    "rootDir": "src",
     "declaration": true,
     "outDir": "dist",
-    "sourceMap": false
+    "sourceMap": false,
+    "tsBuildInfoFile": "dist/tsconfig.tsbuildinfo"
   }
 }
