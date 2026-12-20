@@ -230,6 +230,14 @@ describe('scrollElement', () => {
     expect(window.scrollY).toBe(1200)
   })
 
+  it('scrolls to an element by a raw id with valid id characters', async () => {
+    createTarget(1200, 0, 'about-us')
+
+    await finish(scrollElement('#about-us', { duration: 100 }))
+
+    expect(window.scrollY).toBe(1200)
+  })
+
   it('scrolls to an element inside a positioned container', async () => {
     createNestedTarget(1200, 300, 50, 40, 'nested')
 

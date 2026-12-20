@@ -1,7 +1,12 @@
 import { get } from 'svelte/store'
 import { getGlobalOptions } from '#internal/globalOptions'
 import scrolling from '#shared/scrolling'
-import { assignDefined, getElement, getPosition, sanitize } from '#shared/utils'
+import {
+  assignDefined,
+  getElement,
+  getPosition,
+  normalizeReference
+} from '#shared/utils'
 import { elements } from '#store/index'
 import type { ScrollToOptions } from '#types/options'
 
@@ -51,18 +56,18 @@ const scrollTo = (node: HTMLElement, options: string | ScrollToOptions) => {
     ...getGlobalOptions()
   }
 
-  typeof options === 'string'
-    ? (opts.ref = options)
-    : (opts = assignDefined(opts, options))
+  if (typeof options === 'string') {
+    opts.ref = options
+  } else {
+    opts = assignDefined(opts, options)
+  }
 
-  opts.ref = sanitize(opts.ref)
-
-  if (!opts.ref) {
+  if (!opts.ref || !normalizeReference(opts.ref)) {
     throw new Error('scrollTo require a reference')
   }
 
   if (node instanceof HTMLAnchorElement) {
-    node.href = `#${opts.ref}`
+    node.href = `#${normalizeReference(opts.ref)}`
   }
 
   if (node instanceof HTMLAnchorElement === false) {

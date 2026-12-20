@@ -1,7 +1,7 @@
 import { get } from 'svelte/store'
 import { mergeGlobalOptions } from '#internal/globalOptions'
 import scrolling from '#shared/scrolling'
-import { getElement, getPosition, sanitize } from '#shared/utils'
+import { getElement, getPosition } from '#shared/utils'
 import { elements } from '#store/index'
 import type { Coord, GlobalOptions } from '#types/options'
 
@@ -52,13 +52,11 @@ export const scrollElement = async (
     throw new Error('scrollElement require a reference valid')
   }
 
-  const ref = sanitize(reference)
-
   const elementsList = get(elements)
-  const element = getElement(elementsList, ref)
+  const element = getElement(elementsList, reference)
 
   if (!element) {
-    throw new Error(`Element reference '${ref}' not found`)
+    throw new Error(`Element reference '${reference}' not found`)
   }
 
   const endPosition = getPosition(element)

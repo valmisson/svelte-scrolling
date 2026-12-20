@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   createNestedTarget,
   createPage,
@@ -14,6 +14,13 @@ describe('sanitize', () => {
 
   it('keeps lowercase letters and digits', () => {
     expect(sanitize('section1')).toBe('section1')
+  })
+
+  it('keeps the legacy sanitization for scrollRef matching', () => {
+    expect(sanitize('#about-us')).toBe('aboutus')
+    expect(sanitize('section_1')).toBe('section1')
+    expect(sanitize('AboutUs')).toBe('aboutus')
+    expect(sanitize('seção')).toBe('seo')
   })
 })
 
@@ -39,6 +46,65 @@ describe('getElement', () => {
     const element = createTarget(0, 0, 'section')
 
     expect(getElement([], 'section')).toBe(element)
+  })
+
+  it('finds ids containing valid HTML id characters', () => {
+    const cases = [
+      { reference: 'about-us', id: 'about-us' },
+      { reference: 'section_1', id: 'section_1' },
+      { reference: 'AboutUs', id: 'AboutUs' },
+      { reference: 'seção', id: 'seção' },
+      { reference: '概要', id: '概要' },
+      { reference: '#概要', id: '概要' },
+      { reference: '#about-us', id: 'about-us' }
+    ]
+
+    for (const { reference, id } of cases) {
+      const element = createTarget(0, 0, id)
+
+      expect(getElement([], reference)).toBe(element)
+
+      resetPage()
+    }
+  })
+
+  it('matches a registered sanitized reference from a raw or hashed input', () => {
+    const node = createTarget(0)
+    const elements = [{ node, reference: 'aboutus' }]
+
+    expect(getElement(elements, 'about-us')).toBe(node)
+    expect(getElement(elements, '#AboutUs')).toBe(node)
+  })
+
+  it('falls back to the sanitized id after the raw id misses', () => {
+    const element = createTarget(0, 0, 'aboutus')
+
+    expect(getElement([], 'about-us')).toBe(element)
+  })
+
+  it('skips registry matching and empty id lookup when sanitized reference is empty', () => {
+    const node = createTarget(0)
+    const getElementById = vi.spyOn(document, 'getElementById')
+
+    expect(getElement([{ node, reference: '' }], '概要')).toBeNull()
+    expect(getElementById).toHaveBeenCalledTimes(1)
+    expect(getElementById).toHaveBeenCalledWith('概要')
+  })
+
+  it('does not repeat getElementById when raw and sanitized references match', () => {
+    const getElementById = vi.spyOn(document, 'getElementById')
+
+    expect(getElement([], 'missing')).toBeNull()
+    expect(getElementById).toHaveBeenCalledTimes(1)
+    expect(getElementById).toHaveBeenCalledWith('missing')
+  })
+
+  it('returns null without calling getElementById for empty or hash-only references', () => {
+    const getElementById = vi.spyOn(document, 'getElementById')
+
+    expect(getElement([], '')).toBeNull()
+    expect(getElement([], '#')).toBeNull()
+    expect(getElementById).not.toHaveBeenCalled()
   })
 
   it('returns null when nothing matches', () => {

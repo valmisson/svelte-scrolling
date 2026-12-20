@@ -5,19 +5,38 @@ export const sanitize = (hash: string): string => {
   return hash.replace(/[^A-Z0-9]/gi, '').toLowerCase()
 }
 
+export const normalizeReference = (reference: string): string => {
+  return reference.replace(/^#/, '')
+}
+
 export const getElement = (
   elementsList: Array<ElementReference>,
   reference: string
 ): HTMLElement | null => {
-  const element = elementsList.find(el => {
-    return el.reference === reference
-  })
+  const sanitizedReference = sanitize(reference)
 
-  if (!element) {
-    return document.getElementById(reference)
+  if (sanitizedReference) {
+    const element = elementsList.find(el => {
+      return el.reference === sanitizedReference
+    })
+
+    if (element) {
+      return element.node
+    }
   }
 
-  return element.node
+  const rawReference = normalizeReference(reference)
+  const rawElement = rawReference ? document.getElementById(rawReference) : null
+
+  if (rawElement) {
+    return rawElement
+  }
+
+  if (sanitizedReference && sanitizedReference !== rawReference) {
+    return document.getElementById(sanitizedReference)
+  }
+
+  return null
 }
 
 export const getPosition = (element: HTMLElement): Coord => {
