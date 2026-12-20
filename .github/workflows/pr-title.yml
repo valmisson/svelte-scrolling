@@ -1,0 +1,39 @@
+# Checks the pull request title, which becomes the squash commit message on
+# `develop` and the changelog entry, with the same rules as any commit.
+# It runs again when the title is edited, so fixing the title is enough to
+# clear the check.
+name: Pull request title
+
+on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, edited, synchronize, reopened]
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pr-title:
+    name: Pull request title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The hook comes from the base branch, never from the pull request, so
+      # a pull request cannot change the rules it is checked against.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.base_ref }}
+          persist-credentials: false
+          sparse-checkout: .githooks
+
+      # The title goes through an env var, never into the script.
+      - name: Check the title with the commit-msg hook
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          printf '%s\n' "$TITLE" > "$RUNNER_TEMP/title"
+          sh .githooks/commit-msg "$RUNNER_TEMP/title"

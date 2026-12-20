@@ -13,7 +13,10 @@
   "scripts": {
     "build": "tsc --build",
     "lint": "eslint .",
-    "version": "conventional-changelog -p angular -i CHANGELOG.md -s -r 1 && npm i && git add .",
+    "typecheck": "tsc --noEmit",
+    "verify": "npm run lint && npm run typecheck",
+    "version": "conventional-changelog -p angular -i CHANGELOG.md -s -r 1 && git add CHANGELOG.md",
+    "prepare": "git config core.hooksPath .githooks || true",
     "prepublishOnly": "npm run build"
   },
   "peerDependencies": {
@@ -26,19 +29,9 @@
     "eslint-config-std": "^1.0.0",
     "eslint-plugin-svelte": "^2.46.1",
     "globals": "^15.13.0",
-    "lint-staged": "^15.2.10",
     "svelte": "^5.5.2",
     "typescript": "^5.7.2",
-    "typescript-eslint": "^8.17.0",
-    "yorkie": "^2.0.0"
-  },
-  "gitHooks": {
-    "pre-commit": "lint-staged"
-  },
-  "lint-staged": {
-    "src/**/*.{js,ts,svelte}": [
-      "eslint . --fix"
-    ]
+    "typescript-eslint": "^8.17.0"
   },
   "repository": {
     "type": "git",

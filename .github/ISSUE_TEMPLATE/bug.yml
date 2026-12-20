@@ -1,0 +1,60 @@
+name: Bug report
+description: Report something in svelte-scrolling that does not work as documented.
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Reports with a minimal reproduction are confirmed and fixed first.
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: What happens and what you expected to happen instead. If you intend to submit a pull request, say so here.
+      placeholder: When I click a scrollTo link, the page stops 20px above the section. I expected it to stop at the top of the section.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: |
+        A link to a [Svelte playground](https://svelte.dev/playground) or to a minimal repository, and the steps to see the bug. Reports without a reproduction may be closed if the bug cannot be confirmed.
+      placeholder: |
+        https://svelte.dev/playground/...
+
+        1. Click "About" in the navigation
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Errors from the browser console, the terminal or the type checker, if any. Paste the text, not a screenshot.
+      render: shell
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: |
+        Output of `npx envinfo --system --browsers --npmPackages svelte,svelte-scrolling,@sveltejs/kit,vite`. Below it, say in which browsers and devices the bug happens (for example, only on touch devices).
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional information
+      description: Anything else that helps to understand the bug, such as when it started (for example, after updating svelte-scrolling or Svelte) or a workaround you found.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the [existing issues](https://github.com/valmisson/svelte-scrolling/issues?q=is%3Aissue) and this bug is not reported yet.
+          required: true
+        - label: The bug happens with the latest version of svelte-scrolling.
+          required: true
+        - label: The reproduction is minimal and only contains what is needed to show the bug.
+          required: true

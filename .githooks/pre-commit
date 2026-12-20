@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs the same lint and type checks as CI before each commit. They run over
+# the working tree, not only over the staged files.
+
+exec npm run --silent verify
