@@ -58,15 +58,15 @@ You need Node.js 22 or later and npm. The version used in CI is in [`.nvmrc`](.n
 
 ### Project structure
 
-| Path | Contents |
-| --- | --- |
-| `src/index.ts` | Public API: everything exported here is part of the package |
-| `src/actions/` | `scrollTo` and `scrollRef` actions |
+| Path             | Contents                                                                                       |
+| ---------------- | ---------------------------------------------------------------------------------------------- |
+| `src/index.ts`   | Public API: everything exported here is part of the package                                    |
+| `src/actions/`   | `scrollTo` and `scrollRef` actions                                                             |
 | `src/functions/` | `scrollTop`, `scrollBottom`, `scrollLeft`, `scrollRight`, `scrollElement` and `scrollPosition` |
-| `src/internal/` | Global options |
-| `src/shared/` | Animation engine and utilities |
-| `src/store/` | Element registry and default options |
-| `src/types/` | Types |
+| `src/internal/`  | Global options                                                                                 |
+| `src/shared/`    | Animation engine and utilities                                                                 |
+| `src/store/`     | Element registry and default options                                                           |
+| `src/types/`     | Types                                                                                          |
 
 ### Trying your changes in an app
 
@@ -87,18 +87,18 @@ Use the file name that `npm pack` prints. If you can, check the change with both
 
 ### Checks
 
-| Command | What it does |
-| --- | --- |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript type check |
-| `npm run verify` | `lint` and `typecheck` together |
-| `npm run build` | Compiles `src/` into `dist/` |
+| Command             | What it does                               |
+| ------------------- | ------------------------------------------ |
+| `npm run lint`      | Biome: lint, format check and import order |
+| `npm run typecheck` | TypeScript type check                      |
+| `npm run verify`    | `lint` and `typecheck` together            |
+| `npm run build`     | Compiles `src/` into `dist/`               |
 
 The `pre-commit` hook runs `npm run verify`, and CI runs every check on your pull request.
 
 ### Code style
 
-- ESLint catches most style problems. The style is [JavaScript Standard Style](https://standardjs.com/) with TypeScript: 2-space indentation, single quotes, no semicolons.
+- [Biome](https://biomejs.dev/) lints, formats and sorts imports. The style is 2-space indentation, single quotes and no semicolons. Run `npm run format` to fix formatting and import order before committing.
 - TypeScript runs in `strict` mode. Import types with `import type`.
 - Public functions and actions have a JSDoc comment describing their parameters.
 - Code, comments and error messages are in English.

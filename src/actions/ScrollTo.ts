@@ -1,9 +1,9 @@
 import { get } from 'svelte/store'
-import { elements } from '../store'
 import { getGlobalOptions } from '../internal/globalOptions'
-import type { ScrollToOptions } from '../types/options'
-import { sanitize, getElement, getPosition } from '../shared/utils'
 import scrolling from '../shared/scrolling'
+import { getElement, getPosition, sanitize } from '../shared/utils'
+import { elements } from '../store'
+import type { ScrollToOptions } from '../types/options'
 
 const elementsList = get(elements)
 
@@ -41,10 +41,7 @@ const handle = async (
  * @param options - The element reference or global options
  */
 
-const scrollTo = (
-  node: HTMLElement,
-  options: string | ScrollToOptions
-) => {
+const scrollTo = (node: HTMLElement, options: string | ScrollToOptions) => {
   if (!options) {
     throw new Error('scrollTo require a options')
   }
@@ -78,7 +75,7 @@ const scrollTo = (
   node.addEventListener('touchstart', _handler, { passive: opts.passive })
 
   return {
-    destroy () {
+    destroy() {
       node.removeEventListener('click', _handler)
       node.removeEventListener('touchstart', _handler)
     }

@@ -8,10 +8,7 @@ import { elements } from '../store'
  * @param reference - The reference element
  */
 
-const scrollRef = (
-  node: HTMLElement,
-  reference: string
-) => {
+const scrollRef = (node: HTMLElement, reference: string) => {
   if (!reference) {
     throw new Error('scrollRef require a reference')
   }
@@ -24,7 +21,7 @@ const scrollRef = (
   })
 
   return {
-    destroy () {
+    destroy() {
       elementsList.length = 0 // empty the elements list
     }
   }

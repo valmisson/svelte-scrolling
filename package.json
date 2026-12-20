@@ -12,7 +12,8 @@
   ],
   "scripts": {
     "build": "tsc --build",
-    "lint": "eslint .",
+    "lint": "biome check .",
+    "format": "biome check --write .",
     "typecheck": "tsc --noEmit",
     "verify": "npm run lint && npm run typecheck",
     "version": "conventional-changelog -p angular -i CHANGELOG.md -s -r 1 && git add CHANGELOG.md",
@@ -23,15 +24,11 @@
     "svelte": "^4 || ^5"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@tsconfig/svelte": "^5.0.4",
     "conventional-changelog-cli": "^5.0.0",
-    "eslint": "^9.16.0",
-    "eslint-config-std": "^1.0.0",
-    "eslint-plugin-svelte": "^3.24.1",
-    "globals": "^17.15.0",
     "svelte": "^5.5.2",
-    "typescript": "^5.7.2",
-    "typescript-eslint": "^8.17.0"
+    "typescript": "^5.7.2"
   },
   "repository": {
     "type": "git",

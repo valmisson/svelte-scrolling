@@ -4,10 +4,10 @@
 
 Only the latest version of svelte-scrolling receives security fixes.
 
-| Version | Supported |
-| --- | --- |
-| 1.x (latest) | Yes |
-| Older versions | No |
+| Version        | Supported |
+| -------------- | --------- |
+| 1.x (latest)   | Yes       |
+| Older versions | No        |
 
 ## Reporting a vulnerability
 
