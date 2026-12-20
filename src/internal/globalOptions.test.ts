@@ -61,4 +61,21 @@ describe('global options', () => {
     expect(getGlobalOptions().duration).toBe(100)
     expect(getGlobalOptions().offset).toBe(0)
   })
+
+  it('ignores explicit undefined when merging', () => {
+    const merged = mergeGlobalOptions({
+      duration: undefined,
+      offset: undefined
+    })
+
+    expect(merged).toEqual(getGlobalOptions())
+  })
+
+  it('ignores explicit undefined when overriding', () => {
+    setGlobalOptions({ duration: 100 })
+    setGlobalOptions({ duration: undefined, offset: undefined })
+
+    expect(getGlobalOptions().duration).toBe(100)
+    expect(getGlobalOptions().offset).toBe(0)
+  })
 })
