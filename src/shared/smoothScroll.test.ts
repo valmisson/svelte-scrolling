@@ -71,11 +71,39 @@ describe('smoothScroll', () => {
 
     vi.advanceTimersToNextFrame()
 
-    expect(callback).toHaveBeenCalledTimes(1)
-    expect(callback).toHaveBeenLastCalledWith({ x: 0, y: 500 })
-
     await runAnimation()
     await done
+
+    expect(callback).toHaveBeenCalledTimes(1)
+    expect(callback).toHaveBeenLastCalledWith({ x: 0, y: 500 })
+  })
+
+  it('finishes on the frame where elapsed equals the duration', async () => {
+    vi.spyOn(Date, 'now')
+      .mockReturnValueOnce(0)
+      .mockReturnValueOnce(50)
+      .mockReturnValue(100)
+    const callback = vi.fn()
+
+    const done = smoothScroll(
+      {
+        start: { x: 0, y: 0 },
+        end: { x: 0, y: 400 },
+        duration: 100,
+        easing: linear
+      },
+      callback
+    )
+
+    vi.advanceTimersToNextFrame()
+    expect(callback).toHaveBeenLastCalledWith({ x: 0, y: 200 })
+
+    vi.advanceTimersToNextFrame()
+    await runAnimation()
+    await done
+
+    expect(callback).toHaveBeenCalledTimes(2)
+    expect(callback).toHaveBeenLastCalledWith({ x: 0, y: 400 })
   })
 
   it('resolves at the end position after the duration', async () => {
