@@ -136,7 +136,7 @@ type(scope): short description
 ```
 
 - **Types:** `feat`, `fix`, `perf`, `refactor`, `docs`, `style`, `test`, `build`, `ci`, `chore`, `revert`.
-- **Scopes** (optional): `actions`, `functions`, `core`, `build`, `test`, `ci`, `docs`, `deps`, `release`.
+- **Scopes** (required): `actions`, `functions`, `core`, `build`, `test`, `ci`, `docs`, `deps`, `release`.
 - The description is in English, starts with a lowercase letter and has no trailing period.
 - The header has at most 72 characters, and every other line at most 78 (lines with a URL can be longer).
 - No `Closes #N` in commits: the pull request closes the issue.
