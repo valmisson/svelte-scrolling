@@ -36,7 +36,7 @@ const handle = async (
 }
 
 /**
- * Listens for click (touchstart) events and scrolls to elements with smooth animation
+ * Listens for click events and scrolls to elements with smooth animation
  *
  * @param options - The element reference or global options
  */
@@ -69,15 +69,13 @@ const scrollTo = (node: HTMLElement, options: string | ScrollToOptions) => {
     node.style.cursor = 'pointer'
   }
 
-  const _handler = (event: MouseEvent | TouchEvent) => handle(event, opts)
+  const _handler = (event: MouseEvent) => handle(event, opts)
 
   node.addEventListener('click', _handler, { passive: opts.passive })
-  node.addEventListener('touchstart', _handler, { passive: opts.passive })
 
   return {
     destroy() {
       node.removeEventListener('click', _handler)
-      node.removeEventListener('touchstart', _handler)
     }
   }
 }

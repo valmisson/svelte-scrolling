@@ -166,6 +166,42 @@ describe('scrollTo', () => {
     expect(event.defaultPrevented).toBe(false)
   })
 
+  it('does not scroll on touchstart', async () => {
+    const button = createButton()
+    const onStart = vi.fn()
+    const event = new Event('touchstart', { cancelable: true })
+
+    scrollTo(button, { ref: 'section', onStart })
+    button.dispatchEvent(event)
+    await runAnimation()
+
+    expect(event.defaultPrevented).toBe(false)
+    expect(onStart).not.toHaveBeenCalled()
+    expect(window.scrollX).toBe(0)
+    expect(window.scrollY).toBe(0)
+  })
+
+  it('scrolls only once on a tap when passive', async () => {
+    const button = createButton()
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+
+    scrollTo(button, {
+      ref: 'section',
+      duration: 100,
+      passive: true,
+      onStart,
+      onDone
+    })
+    button.dispatchEvent(new Event('touchstart', { cancelable: true }))
+    button.click()
+    await runAnimation()
+
+    expect(onStart).toHaveBeenCalledTimes(1)
+    expect(onDone).toHaveBeenCalledTimes(1)
+    expect(window.scrollY).toBe(1200)
+  })
+
   it('rejects when the reference is not found on click', async () => {
     const button = createButton()
     const rejection = nextUnhandledRejection()
