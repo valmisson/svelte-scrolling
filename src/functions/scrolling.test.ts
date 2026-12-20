@@ -143,6 +143,24 @@ describe('scrollElement', () => {
     )
   })
 
+  it('passes the element to onStart and onDone', async () => {
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const element = createTarget(1200, 0, 'section')
+
+    await finish(scrollElement('section', { duration: 100, onStart, onDone }))
+
+    const hookOptions = {
+      element,
+      offset: 0,
+      duration: 100,
+      endPosition: { x: 0, y: 1200 }
+    }
+
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
+
   it('throws when the reference is not found', async () => {
     await expect(scrollElement('missing')).rejects.toThrow(
       "Element reference 'missing' not found"
