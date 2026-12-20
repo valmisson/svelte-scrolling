@@ -298,6 +298,25 @@ describe('scrollTop', () => {
 
     expect(window.scrollY).toBe(0)
   })
+
+  it('preserves horizontal scroll position', async () => {
+    window.scroll(1000, 1500)
+
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 0,
+      duration: 100,
+      endPosition: { x: 1000, y: 0 }
+    }
+
+    await finish(scrollTop({ duration: 100, onStart, onDone }))
+
+    expect(window.scrollX).toBe(1000)
+    expect(window.scrollY).toBe(0)
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
 })
 
 describe('scrollBottom', () => {
@@ -349,6 +368,25 @@ describe('scrollBottom', () => {
     expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
     expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
   })
+
+  it('preserves horizontal scroll position', async () => {
+    window.scroll(1000, 0)
+
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 0,
+      duration: 100,
+      endPosition: { x: 1000, y: maxScroll().y }
+    }
+
+    await finish(scrollBottom({ duration: 100, onStart, onDone }))
+
+    expect(window.scrollX).toBe(1000)
+    expect(window.scrollY).toBe(maxScroll().y)
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
 })
 
 describe('scrollLeft', () => {
@@ -358,6 +396,25 @@ describe('scrollLeft', () => {
     await finish(scrollLeft({ duration: 100 }))
 
     expect(window.scrollX).toBe(0)
+  })
+
+  it('preserves vertical scroll position', async () => {
+    window.scroll(1000, 1500)
+
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 0,
+      duration: 100,
+      endPosition: { x: 0, y: 1500 }
+    }
+
+    await finish(scrollLeft({ duration: 100, onStart, onDone }))
+
+    expect(window.scrollX).toBe(0)
+    expect(window.scrollY).toBe(1500)
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
   })
 })
 
@@ -407,6 +464,25 @@ describe('scrollRight', () => {
     await finish(scrollRight({ duration: 100, onStart, onDone }))
 
     expect(window.scrollX).toBe(0)
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
+
+  it('preserves vertical scroll position', async () => {
+    window.scroll(0, 1500)
+
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 0,
+      duration: 100,
+      endPosition: { x: maxScroll().x, y: 1500 }
+    }
+
+    await finish(scrollRight({ duration: 100, onStart, onDone }))
+
+    expect(window.scrollX).toBe(maxScroll().x)
+    expect(window.scrollY).toBe(1500)
     expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
     expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
   })
