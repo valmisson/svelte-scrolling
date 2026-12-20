@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { linear, runAnimation, useFakeClock } from '#test/helpers'
-import smoothScroll from './smoothScroll'
+import smoothScroll from './smoothScroll.js'
 
 describe('smoothScroll', () => {
   beforeEach(() => {

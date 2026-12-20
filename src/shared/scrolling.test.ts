@@ -6,7 +6,7 @@ import {
   runAnimation,
   useFakeClock
 } from '#test/helpers'
-import scrolling from './scrolling'
+import scrolling from './scrolling.js'
 
 describe('scrolling', () => {
   beforeEach(() => {

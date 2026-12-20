@@ -8,8 +8,8 @@ import {
   runAnimation,
   useFakeClock
 } from '#test/helpers'
-import scrollRef from './ScrollRef'
-import scrollTo from './ScrollTo'
+import scrollRef from './ScrollRef.js'
+import scrollTo from './ScrollTo.js'
 
 const createButton = (): HTMLButtonElement => {
   const button = document.createElement('button')

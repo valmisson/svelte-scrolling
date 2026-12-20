@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { getElement } from '#shared/utils'
 import { elements } from '#store/index'
 import { createTarget, resetPage } from '#test/helpers'
-import scrollRef from './ScrollRef'
+import scrollRef from './ScrollRef.js'
 
 describe('scrollRef', () => {
   afterEach(() => {

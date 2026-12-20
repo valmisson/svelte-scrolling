@@ -6,7 +6,7 @@ import { linear, resetGlobalOptions } from '#test/helpers'
 import setGlobalOptions, {
   getGlobalOptions,
   mergeGlobalOptions
-} from './globalOptions'
+} from './globalOptions.js'
 
 describe('global options', () => {
   afterEach(() => {
