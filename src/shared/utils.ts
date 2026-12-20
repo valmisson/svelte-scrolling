@@ -1,4 +1,4 @@
-import type { Coord } from 'src/types/options'
+import type { Coord } from '../types/options'
 import type { ElementReference } from '../types/reference'
 
 export const sanitize = (hash: string): string => {
