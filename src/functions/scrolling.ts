@@ -30,9 +30,11 @@ export const scrollPosition = async (
 
   onStart?.({ offset, duration, endPosition })
 
-  await scrolling(endPosition, _options)
+  const completed = await scrolling(endPosition, _options)
 
-  onDone?.({ offset, duration, endPosition })
+  if (completed) {
+    onDone?.({ offset, duration, endPosition })
+  }
 }
 
 /**

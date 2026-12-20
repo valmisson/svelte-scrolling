@@ -15,12 +15,19 @@ const currentPosition = (
 const smoothScroll = async (
   options: SmoothOptions,
   callback: (coord: Coord) => void
-): Promise<void> => {
+): Promise<boolean> => {
   return new Promise(resolve => {
     const { start, end, duration, easing } = options
     const clock = Date.now()
+    let frameId = 0
 
-    let step = () => {
+    const stopAnimation = (): void => {
+      window.cancelAnimationFrame(frameId)
+      window.removeEventListener('wheel', stopAnimation)
+      resolve(false)
+    }
+
+    const step = (): void => {
       const elapsed = Date.now() - clock
       const positionX = currentPosition(
         start.x,
@@ -39,17 +46,18 @@ const smoothScroll = async (
 
       callback({ x: positionX, y: positionY })
 
-      if (duration <= 0 || elapsed >= duration) return resolve()
+      if (duration <= 0 || elapsed >= duration) {
+        window.removeEventListener('wheel', stopAnimation)
+        resolve(true)
+        return
+      }
 
-      window.requestAnimationFrame(step)
+      frameId = window.requestAnimationFrame(step)
     }
 
-    window.addEventListener('wheel', function stopAnimation(): void {
-      step = () => {}
-      window.removeEventListener('wheel', stopAnimation)
-    })
+    window.addEventListener('wheel', stopAnimation)
 
-    window.requestAnimationFrame(step)
+    frameId = window.requestAnimationFrame(step)
   })
 }
 

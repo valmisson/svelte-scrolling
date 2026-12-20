@@ -278,4 +278,24 @@ describe('scrollTo', () => {
     expect(onStart).not.toHaveBeenCalled()
     expect(window.scrollY).toBe(0)
   })
+
+  it('does not call onDone when interrupted by wheel', async () => {
+    const button = createButton()
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+
+    scrollTo(button, { ref: 'section', duration: 500, onStart, onDone })
+    button.click()
+    vi.advanceTimersToNextFrame()
+
+    const scrollSpy = vi.spyOn(window, 'scroll')
+
+    window.dispatchEvent(new WheelEvent('wheel'))
+    await runAnimation()
+
+    expect(scrollSpy).not.toHaveBeenCalled()
+    expect(onStart).toHaveBeenCalledTimes(1)
+    expect(onDone).not.toHaveBeenCalled()
+    expect(window.scrollY).toBeLessThan(1200)
+  })
 })
