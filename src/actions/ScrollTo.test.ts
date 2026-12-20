@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import setGlobalOptions, { getGlobalOptions } from '#internal/globalOptions'
 import {
+  createNestedTarget,
   createPage,
   createTarget,
   resetGlobalOptions,
@@ -114,6 +115,19 @@ describe('scrollTo', () => {
     await runAnimation()
 
     expect(window.scrollY).toBe(2000)
+  })
+
+  it('scrolls to an element inside a positioned container', async () => {
+    const button = createButton()
+
+    createNestedTarget(1500, 200, 50, 40, 'nested')
+    window.scroll(100, 300)
+    scrollTo(button, { ref: 'nested', duration: 100 })
+    button.click()
+    await runAnimation()
+
+    expect(window.scrollX).toBe(240)
+    expect(window.scrollY).toBe(1550)
   })
 
   it('applies the given options', async () => {

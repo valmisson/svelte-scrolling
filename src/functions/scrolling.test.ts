@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import scrollRef from '#actions/ScrollRef'
 import setGlobalOptions, { getGlobalOptions } from '#internal/globalOptions'
 import {
+  createNestedTarget,
   createPage,
   createTarget,
   maxScroll,
@@ -176,6 +177,25 @@ describe('scrollElement', () => {
     await finish(scrollElement('section', { duration: 100 }))
 
     expect(window.scrollY).toBe(1200)
+  })
+
+  it('scrolls to an element inside a positioned container', async () => {
+    createNestedTarget(1200, 300, 50, 40, 'nested')
+
+    await finish(scrollElement('nested', { duration: 100 }))
+
+    expect(window.scrollX).toBe(340)
+    expect(window.scrollY).toBe(1250)
+  })
+
+  it('scrolls to an element inside a positioned container when already scrolled', async () => {
+    window.scroll(100, 400)
+    createNestedTarget(1200, 300, 50, 40, 'nested')
+
+    await finish(scrollElement('nested', { duration: 100 }))
+
+    expect(window.scrollX).toBe(340)
+    expect(window.scrollY).toBe(1250)
   })
 
   it('passes the options to the animation', async () => {
