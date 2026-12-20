@@ -7,7 +7,7 @@ const currentPosition = (
   duration: number,
   easing: (t: number) => number
 ): number => {
-  if (elapsed > duration) return end
+  if (duration <= 0 || elapsed >= duration) return end
 
   return start + (end - start) * easing(elapsed / duration)
 }
@@ -39,7 +39,7 @@ const smoothScroll = async (
 
       callback({ x: positionX, y: positionY })
 
-      if (elapsed > duration) return resolve()
+      if (duration <= 0 || elapsed >= duration) return resolve()
 
       window.requestAnimationFrame(step)
     }
