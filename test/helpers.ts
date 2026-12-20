@@ -48,6 +48,37 @@ export const createTarget = (
   return element
 }
 
+export const createNestedTarget = (
+  containerTop: number,
+  containerLeft = 0,
+  targetTop = 0,
+  targetLeft = 0,
+  id?: string
+): HTMLElement => {
+  const container = document.createElement('div')
+
+  container.style.position = 'relative'
+  container.style.top = `${containerTop}px`
+  container.style.left = `${containerLeft}px`
+  container.style.width = '100px'
+  container.style.height = '100px'
+
+  const element = document.createElement('div')
+
+  element.style.position = 'absolute'
+  element.style.top = `${targetTop}px`
+  element.style.left = `${targetLeft}px`
+  element.style.width = '10px'
+  element.style.height = '10px'
+
+  if (id) element.id = id
+
+  container.append(element)
+  document.body.prepend(container)
+
+  return element
+}
+
 export const resetPage = (): void => {
   document.body.replaceChildren()
   window.scroll(0, 0)

@@ -21,7 +21,12 @@ export const getElement = (
 }
 
 export const getPosition = (element: HTMLElement): Coord => {
-  return { y: element.offsetTop, x: element.offsetLeft }
+  const { left, top } = element.getBoundingClientRect()
+
+  return {
+    x: left + window.scrollX,
+    y: top + window.scrollY
+  }
 }
 
 // Copy the keys a caller actually set, so an explicit `undefined` from a

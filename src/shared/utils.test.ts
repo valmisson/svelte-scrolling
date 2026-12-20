@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { createPage, createTarget, resetPage } from '#test/helpers'
+import {
+  createNestedTarget,
+  createPage,
+  createTarget,
+  resetPage
+} from '#test/helpers'
 import { getElement, getPosition, sanitize } from './utils.js'
 
 describe('sanitize', () => {
@@ -50,5 +55,31 @@ describe('getPosition', () => {
     createPage()
 
     expect(getPosition(createTarget(300, 200))).toEqual({ x: 200, y: 300 })
+  })
+
+  it('returns the position of the element when already scrolled', () => {
+    createPage()
+
+    const target = createTarget(300, 200)
+    window.scroll(100, 150)
+
+    expect(getPosition(target)).toEqual({ x: 200, y: 300 })
+  })
+
+  it('returns the document position for an element inside a positioned container', () => {
+    createPage()
+
+    const target = createNestedTarget(1000, 200, 50, 40)
+
+    expect(getPosition(target)).toEqual({ x: 240, y: 1050 })
+  })
+
+  it('returns the document position for a nested element when already scrolled', () => {
+    createPage()
+
+    const target = createNestedTarget(1000, 200, 50, 40)
+    window.scroll(100, 400)
+
+    expect(getPosition(target)).toEqual({ x: 240, y: 1050 })
   })
 })
