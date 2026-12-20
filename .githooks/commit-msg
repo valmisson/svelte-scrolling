@@ -28,8 +28,17 @@ case "$header" in
   'Merge '* | 'Revert "'* | 'fixup! '* | 'squash! '* | 'amend! '*) ;;
   *)
     printf '%s\n' "$header" |
-      grep -Eq "^($types)(\(($scopes)\))?!?: [^A-Z[:space:].](.*[^.[:space:]])?$" ||
-      fail "the header must be 'type(scope): description' (scope optional), with a known type and scope, a lowercase description and no trailing period. Got: '$header'"
+      grep -Eq "^($types)\(($scopes)\)!?: [^A-Z[:space:].](.*[^.[:space:]])?$" ||
+      fail "the header must be 'type(scope): description', with a known type and scope (the scope is required), a lowercase description and no trailing period. Got: '$header'"
+
+    # Some names are both a type and a scope, such as `ci`. A scope that
+    # repeats the type does not say which part changed.
+    type=${header%%(*}
+    scope=${header#*(}
+    scope=${scope%%)*}
+
+    [ "$type" != "$scope" ] ||
+      fail "the scope must not repeat the type. Got: '$header'"
 
     [ "${#header}" -le "$max_header" ] ||
       fail "the header has ${#header} characters, the limit is $max_header."

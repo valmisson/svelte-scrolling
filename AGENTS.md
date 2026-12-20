@@ -102,7 +102,7 @@ When the maintainer asks for a pull request:
 - Format: `type(scope): short description` ([Conventional Commits](https://www.conventionalcommits.org/)). The description is in English, lowercase and has no trailing period.
 - The header has at most 72 characters (GitHub appends ` (#N)` to squash commits), and every other line at most 78; only lines with a URL can be longer.
 - Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `style`, `test`, `build`, `ci`, `chore`, `revert`.
-- Scopes (optional): `actions`, `functions`, `core`, `build`, `test`, `ci`, `docs`, `deps`, `release`.
+- Scopes (required): `actions`, `functions`, `core`, `build`, `test`, `ci`, `docs`, `deps`, `release`. The scope is never the same as the type: write `ci(build)`, not `ci(ci)`.
 - Breaking changes are not accepted in 1.x.
 - No `Closes #N` in commit messages: the pull request closes the issue.
 - No reference to AI tools: no `Co-Authored-By` trailer for them and no "generated with" lines, in commits or pull requests.
