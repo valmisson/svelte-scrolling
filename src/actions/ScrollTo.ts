@@ -39,6 +39,13 @@ const handle = async (
   }
 }
 
+const isModifiedClick = (event: MouseEvent): boolean =>
+  event.metaKey ||
+  event.ctrlKey ||
+  event.shiftKey ||
+  event.altKey ||
+  event.button !== 0
+
 const parseActionOptions = (
   options: string | ScrollToOptions
 ): { actionOptions: ScrollToOptions; normalizedRef: string } => {
@@ -67,9 +74,10 @@ const parseActionOptions = (
 
 const scrollTo = (node: HTMLElement, options: string | ScrollToOptions) => {
   const initial = parseActionOptions(options)
+  const isAnchor = node instanceof HTMLAnchorElement
   let actionOptions = initial.actionOptions
 
-  if (node instanceof HTMLAnchorElement) {
+  if (isAnchor) {
     node.href = `#${initial.normalizedRef}`
   } else {
     node.style.cursor = 'pointer'
@@ -78,7 +86,11 @@ const scrollTo = (node: HTMLElement, options: string | ScrollToOptions) => {
   let opts: ScrollToOptions
   let listenerPassive: boolean | undefined
 
-  const _handler = (event: MouseEvent) => handle(event, opts)
+  const _handler = (event: MouseEvent) => {
+    if (isAnchor && isModifiedClick(event)) return
+
+    return handle(event, opts)
+  }
 
   const applyOptions = (current: GlobalOptions) => {
     opts = assignDefined({ ...current, ref: actionOptions.ref }, actionOptions)
@@ -103,7 +115,7 @@ const scrollTo = (node: HTMLElement, options: string | ScrollToOptions) => {
 
       actionOptions = parsed.actionOptions
 
-      if (node instanceof HTMLAnchorElement) {
+      if (isAnchor) {
         node.href = `#${parsed.normalizedRef}`
       }
 
