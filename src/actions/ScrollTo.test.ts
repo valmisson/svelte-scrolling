@@ -21,6 +21,14 @@ const createButton = (): HTMLButtonElement => {
   return button
 }
 
+const createAnchor = (): HTMLAnchorElement => {
+  const anchor = document.createElement('a')
+
+  document.body.append(anchor)
+
+  return anchor
+}
+
 // Errors thrown by the click handler surface as unhandled rejections.
 const nextUnhandledRejection = (): Promise<unknown> => {
   return new Promise(resolve => {
@@ -532,6 +540,103 @@ describe('scrollTo', () => {
     await runAnimation()
 
     expect(event.defaultPrevented).toBe(false)
+  })
+
+  it.each([
+    ['ctrlKey', { ctrlKey: true }],
+    ['metaKey', { metaKey: true }],
+    ['shiftKey', { shiftKey: true }],
+    ['altKey', { altKey: true }],
+    ['middle button', { button: 1 }],
+    ['secondary button', { button: 2 }]
+  ])(
+    'leaves %s clicks on anchor elements to the browser',
+    async (_, eventInit) => {
+      const anchor = createAnchor()
+      const onStart = vi.fn()
+      const onDone = vi.fn()
+      const action = scrollTo(anchor, {
+        ref: 'section',
+        duration: 100,
+        onStart,
+        onDone
+      })
+
+      try {
+        const event = new MouseEvent('click', {
+          cancelable: true,
+          ...eventInit
+        })
+
+        anchor.dispatchEvent(event)
+        await runAnimation()
+
+        expect(event.defaultPrevented).toBe(false)
+        expect(onStart).not.toHaveBeenCalled()
+        expect(onDone).not.toHaveBeenCalled()
+        expect(window.scrollX).toBe(0)
+        expect(window.scrollY).toBe(0)
+      } finally {
+        action.destroy()
+      }
+    }
+  )
+
+  it('handles normal primary clicks on anchor elements', async () => {
+    const anchor = createAnchor()
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const action = scrollTo(anchor, {
+      ref: 'section',
+      duration: 100,
+      onStart,
+      onDone
+    })
+
+    try {
+      const event = new MouseEvent('click', { cancelable: true, button: 0 })
+
+      anchor.dispatchEvent(event)
+      await runAnimation()
+
+      expect(event.defaultPrevented).toBe(true)
+      expect(onStart).toHaveBeenCalledTimes(1)
+      expect(onDone).toHaveBeenCalledTimes(1)
+      expect(window.scrollX).toBe(300)
+      expect(window.scrollY).toBe(1200)
+    } finally {
+      action.destroy()
+    }
+  })
+
+  it('still scrolls on modifier clicks for non-anchor elements', async () => {
+    const button = createButton()
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const action = scrollTo(button, {
+      ref: 'section',
+      duration: 100,
+      onStart,
+      onDone
+    })
+
+    try {
+      const event = new MouseEvent('click', {
+        cancelable: true,
+        ctrlKey: true
+      })
+
+      button.dispatchEvent(event)
+      await runAnimation()
+
+      expect(event.defaultPrevented).toBe(true)
+      expect(onStart).toHaveBeenCalledTimes(1)
+      expect(onDone).toHaveBeenCalledTimes(1)
+      expect(window.scrollX).toBe(300)
+      expect(window.scrollY).toBe(1200)
+    } finally {
+      action.destroy()
+    }
   })
 
   it('does not scroll on touchstart', async () => {
