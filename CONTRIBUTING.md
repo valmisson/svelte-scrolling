@@ -115,7 +115,7 @@ npm run test:watch     # reruns on change
 npm run test:coverage  # fails below the coverage threshold
 ```
 
-- Every change to `src/` comes with tests. Coverage must stay at 100% of lines, functions and statements, or `npm run test:coverage` and CI fail.
+- Every change to `src/` comes with tests. Coverage must stay at 100% of lines, branches, functions and statements, or `npm run test:coverage` and CI fail.
 - A bug fix starts with a test that fails without the fix.
 - Tests must be deterministic: no fixed sleeps. Animations run on fake timers (`useFakeClock` and `runAnimation` in `test/helpers.ts`), and each test cleans up the page and the global options it changed.
 - CI runs the tests on Svelte 4 and Svelte 5, in Chromium on pull requests and also in Firefox and WebKit on pushes to `develop` and `main`. To run another browser locally, install it with Playwright and run `npx vitest run --browser=firefox` (or `webkit`).

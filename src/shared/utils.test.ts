@@ -5,7 +5,13 @@ import {
   createTarget,
   resetPage
 } from '#test/helpers'
-import { getElement, getPosition, sanitize } from './utils.js'
+import {
+  assignDefined,
+  getElement,
+  getPosition,
+  normalizeReference,
+  sanitize
+} from './utils.js'
 
 describe('sanitize', () => {
   it('removes the leading hash', () => {
@@ -21,6 +27,33 @@ describe('sanitize', () => {
     expect(sanitize('section_1')).toBe('section1')
     expect(sanitize('AboutUs')).toBe('aboutus')
     expect(sanitize('seção')).toBe('seo')
+  })
+})
+
+describe('normalizeReference', () => {
+  it('removes a single leading hash', () => {
+    expect(normalizeReference('#section')).toBe('section')
+    expect(normalizeReference('#about-us')).toBe('about-us')
+    expect(normalizeReference('#概要')).toBe('概要')
+  })
+
+  it('leaves references without a leading hash unchanged', () => {
+    expect(normalizeReference('section')).toBe('section')
+    expect(normalizeReference('about-us')).toBe('about-us')
+    expect(normalizeReference('section_1')).toBe('section_1')
+    expect(normalizeReference('AboutUs')).toBe('AboutUs')
+    expect(normalizeReference('seção')).toBe('seção')
+    expect(normalizeReference('概要')).toBe('概要')
+  })
+
+  it('keeps hash characters that are not the leading hash', () => {
+    expect(normalizeReference('##section')).toBe('#section')
+    expect(normalizeReference('a#b')).toBe('a#b')
+  })
+
+  it('returns an empty string for empty and hash-only inputs', () => {
+    expect(normalizeReference('')).toBe('')
+    expect(normalizeReference('#')).toBe('')
   })
 })
 
@@ -147,5 +180,72 @@ describe('getPosition', () => {
     window.scroll(100, 400)
 
     expect(getPosition(target)).toEqual({ x: 240, y: 1050 })
+  })
+})
+
+describe('assignDefined', () => {
+  it('returns target unchanged when source is omitted or undefined', () => {
+    const target = { a: 1, b: 'keep' }
+
+    expect(assignDefined(target)).toBe(target)
+    expect(assignDefined(target, undefined)).toBe(target)
+    expect(target).toEqual({ a: 1, b: 'keep' })
+  })
+
+  it('copies defined properties onto target in place and keeps unspecified keys', () => {
+    const target = { a: 1, b: 2, c: 3 }
+    const result = assignDefined(target, { b: 20 })
+
+    expect(result).toBe(target)
+    expect(target).toEqual({ a: 1, b: 20, c: 3 })
+  })
+
+  it('skips keys whose value is undefined without overwriting existing values', () => {
+    const target = { a: 1, b: 'keep' }
+
+    assignDefined(target, { a: undefined, b: undefined })
+
+    expect(target).toEqual({ a: 1, b: 'keep' })
+  })
+
+  it('copies falsy defined values', () => {
+    const target: {
+      count: number
+      enabled: boolean
+      label: string
+      value: string | null
+    } = {
+      count: 10,
+      enabled: true,
+      label: 'initial',
+      value: 'present'
+    }
+
+    assignDefined(target, {
+      count: 0,
+      enabled: false,
+      label: '',
+      value: null
+    })
+
+    expect(target).toEqual({
+      count: 0,
+      enabled: false,
+      label: '',
+      value: null
+    })
+  })
+
+  it('ignores inherited prototype properties', () => {
+    const target = { a: 1, b: 2 }
+    const source = Object.create({ a: 99 }) as Partial<{
+      a: number
+      b: number
+    }>
+    source.b = 20
+
+    assignDefined(target, source)
+
+    expect(target).toEqual({ a: 1, b: 20 })
   })
 })
