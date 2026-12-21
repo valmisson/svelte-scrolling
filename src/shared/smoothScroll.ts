@@ -1,5 +1,9 @@
 import type { Coord, SmoothOptions } from '#types/options'
 
+const isFinished = (elapsed: number, duration: number): boolean => {
+  return !Number.isFinite(duration) || duration <= 0 || elapsed >= duration
+}
+
 const currentPosition = (
   start: number,
   end: number,
@@ -7,7 +11,7 @@ const currentPosition = (
   duration: number,
   easing: (t: number) => number
 ): number => {
-  if (duration <= 0 || elapsed >= duration) return end
+  if (isFinished(elapsed, duration)) return end
 
   return start + (end - start) * easing(elapsed / duration)
 }
@@ -30,9 +34,9 @@ const smoothScroll = async (
 ): Promise<boolean> => {
   stopActiveAnimation?.()
 
-  return new Promise(resolve => {
+  return new Promise((resolve, reject) => {
     const { start, end, duration, easing } = options
-    const clock = Date.now()
+    const clock = performance.now()
     let frameId = 0
 
     const stopAnimation = (): void => {
@@ -43,34 +47,40 @@ const smoothScroll = async (
     }
 
     const step = (): void => {
-      const elapsed = Date.now() - clock
-      const positionX = currentPosition(
-        start.x,
-        end.x,
-        elapsed,
-        duration,
-        easing
-      )
-      const positionY = currentPosition(
-        start.y,
-        end.y,
-        elapsed,
-        duration,
-        easing
-      )
+      try {
+        const elapsed = Math.max(0, performance.now() - clock)
+        const positionX = currentPosition(
+          start.x,
+          end.x,
+          elapsed,
+          duration,
+          easing
+        )
+        const positionY = currentPosition(
+          start.y,
+          end.y,
+          elapsed,
+          duration,
+          easing
+        )
 
-      callback({ x: positionX, y: positionY })
+        callback({ x: positionX, y: positionY })
 
-      if (stopActiveAnimation !== stopAnimation) return
+        if (stopActiveAnimation !== stopAnimation) return
 
-      if (duration <= 0 || elapsed >= duration) {
+        if (isFinished(elapsed, duration)) {
+          stopActiveAnimation = null
+          removeInterruptListeners(stopAnimation)
+          resolve(true)
+          return
+        }
+
+        frameId = window.requestAnimationFrame(step)
+      } catch (error) {
         stopActiveAnimation = null
         removeInterruptListeners(stopAnimation)
-        resolve(true)
-        return
+        reject(error)
       }
-
-      frameId = window.requestAnimationFrame(step)
     }
 
     stopActiveAnimation = stopAnimation

@@ -185,7 +185,20 @@ describe('scrollPosition', () => {
   })
 
   it('throws for invalid positions', async () => {
-    for (const position of [undefined, null, Number.NaN]) {
+    for (const position of [
+      undefined,
+      null,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      Number.NEGATIVE_INFINITY,
+      'invalid',
+      { x: Number.NaN, y: 100 },
+      { x: Number.POSITIVE_INFINITY, y: 100 },
+      { x: Number.NEGATIVE_INFINITY, y: 100 },
+      { x: 0, y: Number.NaN },
+      { x: 0, y: Number.POSITIVE_INFINITY },
+      { x: 0, y: Number.NEGATIVE_INFINITY }
+    ]) {
       await expect(
         scrollPosition(position as unknown as number)
       ).rejects.toThrow('scrollPosition require a position value valid')
