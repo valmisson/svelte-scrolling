@@ -115,13 +115,21 @@ describe('getElement', () => {
     expect(getElement([], 'about-us')).toBe(element)
   })
 
-  it('skips registry matching and empty id lookup when sanitized reference is empty', () => {
+  it('does not match an empty registry entry or perform an empty id lookup when sanitized reference is empty', () => {
     const node = createTarget(0)
     const getElementById = vi.spyOn(document, 'getElementById')
 
     expect(getElement([{ node, reference: '' }], '概要')).toBeNull()
     expect(getElementById).toHaveBeenCalledTimes(1)
     expect(getElementById).toHaveBeenCalledWith('概要')
+  })
+
+  it('matches a registered non-ASCII-only reference and prefers it over an element id', () => {
+    const node = createTarget(0)
+    createTarget(0, 0, '概要')
+
+    expect(getElement([{ node, reference: '概要' }], '概要')).toBe(node)
+    expect(getElement([{ node, reference: '概要' }], '#概要')).toBe(node)
   })
 
   it('does not repeat getElementById when raw and sanitized references match', () => {

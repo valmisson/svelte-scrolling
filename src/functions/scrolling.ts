@@ -1,7 +1,7 @@
 import { get } from 'svelte/store'
 import { mergeGlobalOptions } from '#internal/globalOptions'
 import scrolling from '#shared/scrolling'
-import { getElement, getPosition } from '#shared/utils'
+import { getElement, getPosition, normalizeReference } from '#shared/utils'
 import { elements } from '#store/index'
 import type { Coord, GlobalOptions, ScrollAxis } from '#types/options'
 
@@ -73,7 +73,11 @@ export const scrollElement = async (
   reference: string,
   options?: Partial<GlobalOptions>
 ): Promise<void> => {
-  if (!reference || typeof reference !== 'string') {
+  if (
+    !reference ||
+    typeof reference !== 'string' ||
+    !normalizeReference(reference)
+  ) {
     throw new Error('scrollElement require a reference valid')
   }
 

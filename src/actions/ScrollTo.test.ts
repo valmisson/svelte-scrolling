@@ -174,6 +174,50 @@ describe('scrollTo', () => {
     expect(window.scrollY).toBe(2000)
   })
 
+  it('scrolls to a non-ASCII-only scrollRef reference with or without a leading hash', async () => {
+    const nonAsciiTarget = createTarget(2000, 0)
+    const nonAsciiRef = scrollRef(nonAsciiTarget, '概要')
+
+    try {
+      const button = createButton()
+
+      scrollTo(button, { ref: '概要', duration: 100 })
+      button.click()
+      await runAnimation()
+
+      expect(window.scrollY).toBe(2000)
+
+      window.scroll(0, 0)
+
+      const hashButton = createButton()
+
+      scrollTo(hashButton, { ref: '#概要', duration: 100 })
+      hashButton.click()
+      await runAnimation()
+
+      expect(window.scrollY).toBe(2000)
+    } finally {
+      nonAsciiRef.destroy()
+    }
+  })
+
+  it('scrolls to a hash-prefixed non-ASCII-only scrollRef reference', async () => {
+    const nonAsciiTarget = createTarget(2000, 0)
+    const nonAsciiRef = scrollRef(nonAsciiTarget, '#概要')
+
+    try {
+      const button = createButton()
+
+      scrollTo(button, { ref: '概要', duration: 100 })
+      button.click()
+      await runAnimation()
+
+      expect(window.scrollY).toBe(2000)
+    } finally {
+      nonAsciiRef.destroy()
+    }
+  })
+
   it('scrolls to an element inside a positioned container', async () => {
     const button = createButton()
 

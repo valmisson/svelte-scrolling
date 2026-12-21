@@ -13,20 +13,23 @@ export const getElement = (
   elementsList: Array<ElementReference>,
   reference: string
 ): HTMLElement | null => {
-  const sanitizedReference = sanitize(reference)
+  const rawReference = normalizeReference(reference)
 
-  if (sanitizedReference) {
-    const element = elementsList.find(el => {
-      return el.reference === sanitizedReference
-    })
-
-    if (element) {
-      return element.node
-    }
+  if (!rawReference) {
+    return null
   }
 
-  const rawReference = normalizeReference(reference)
-  const rawElement = rawReference ? document.getElementById(rawReference) : null
+  const sanitizedReference = sanitize(rawReference)
+  const targetReference = sanitizedReference || rawReference
+  const element = elementsList.find(el => {
+    return el.reference === targetReference
+  })
+
+  if (element) {
+    return element.node
+  }
+
+  const rawElement = document.getElementById(rawReference)
 
   if (rawElement) {
     return rawElement
