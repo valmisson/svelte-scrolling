@@ -9,3 +9,9 @@ export {
   scrollTop
 } from './functions/scrolling.js'
 export { default as setGlobalOptions } from './internal/globalOptions.js'
+export type {
+  Coord,
+  GlobalOptions,
+  HooksOptions,
+  ScrollToOptions
+} from './types/options.js'
