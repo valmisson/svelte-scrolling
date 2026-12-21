@@ -7,7 +7,7 @@ import {
   normalizeReference
 } from '#shared/utils'
 import { elements, globalOptions } from '#store/index'
-import type { ScrollToOptions } from '#types/options'
+import type { GlobalOptions, ScrollToOptions } from '#types/options'
 
 // handle with scrolling
 const handle = async (
@@ -39,6 +39,26 @@ const handle = async (
   }
 }
 
+const parseActionOptions = (
+  options: string | ScrollToOptions
+): { actionOptions: ScrollToOptions; normalizedRef: string } => {
+  if (!options) {
+    throw new Error('scrollTo require a options')
+  }
+
+  const actionOptions: ScrollToOptions =
+    typeof options === 'string' ? { ref: options } : { ...options }
+  const normalizedRef = actionOptions.ref
+    ? normalizeReference(actionOptions.ref)
+    : ''
+
+  if (!normalizedRef) {
+    throw new Error('scrollTo require a reference')
+  }
+
+  return { actionOptions, normalizedRef }
+}
+
 /**
  * Listens for click events and scrolls to elements with smooth animation
  *
@@ -46,22 +66,12 @@ const handle = async (
  */
 
 const scrollTo = (node: HTMLElement, options: string | ScrollToOptions) => {
-  if (!options) {
-    throw new Error('scrollTo require a options')
-  }
-
-  const actionOptions: ScrollToOptions =
-    typeof options === 'string' ? { ref: options } : { ...options }
-
-  if (!actionOptions.ref || !normalizeReference(actionOptions.ref)) {
-    throw new Error('scrollTo require a reference')
-  }
+  const initial = parseActionOptions(options)
+  let actionOptions = initial.actionOptions
 
   if (node instanceof HTMLAnchorElement) {
-    node.href = `#${normalizeReference(actionOptions.ref)}`
-  }
-
-  if (node instanceof HTMLAnchorElement === false) {
+    node.href = `#${initial.normalizedRef}`
+  } else {
     node.style.cursor = 'pointer'
   }
 
@@ -70,7 +80,7 @@ const scrollTo = (node: HTMLElement, options: string | ScrollToOptions) => {
 
   const _handler = (event: MouseEvent) => handle(event, opts)
 
-  const unsubscribe = globalOptions.subscribe(current => {
+  const applyOptions = (current: GlobalOptions) => {
     opts = assignDefined({ ...current, ref: actionOptions.ref }, actionOptions)
 
     const nextPassive = Boolean(opts.passive)
@@ -83,9 +93,22 @@ const scrollTo = (node: HTMLElement, options: string | ScrollToOptions) => {
       node.addEventListener('click', _handler, { passive: nextPassive })
       listenerPassive = nextPassive
     }
-  })
+  }
+
+  const unsubscribe = globalOptions.subscribe(applyOptions)
 
   return {
+    update(newOptions: string | ScrollToOptions) {
+      const parsed = parseActionOptions(newOptions)
+
+      actionOptions = parsed.actionOptions
+
+      if (node instanceof HTMLAnchorElement) {
+        node.href = `#${parsed.normalizedRef}`
+      }
+
+      applyOptions(get(globalOptions))
+    },
     destroy() {
       unsubscribe()
       node.removeEventListener('click', _handler)

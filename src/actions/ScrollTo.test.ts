@@ -671,4 +671,394 @@ describe('scrollTo', () => {
     expect(secondOnStart).toHaveBeenCalledTimes(1)
     expect(secondOnDone).toHaveBeenCalledTimes(1)
   })
+
+  it('updates the target reference from string to string', async () => {
+    const otherTarget = createTarget(2000, 100)
+    const otherRef = scrollRef(otherTarget, 'other')
+    const button = createButton()
+    const action = scrollTo(button, 'section')
+
+    try {
+      action.update('other')
+
+      expect(button.hasAttribute('href')).toBe(false)
+
+      button.click()
+      await runAnimation()
+
+      expect(window.scrollX).toBe(100)
+      expect(window.scrollY).toBe(2000)
+    } finally {
+      action.destroy()
+      otherRef.destroy()
+    }
+  })
+
+  it('updates from string to object options', async () => {
+    const otherTarget = createTarget(2000, 200)
+    const otherRef = scrollRef(otherTarget, 'other')
+    const easing = vi.fn(linear)
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const button = createButton()
+    const action = scrollTo(button, 'section')
+
+    try {
+      action.update({
+        ref: 'other',
+        offset: -100,
+        duration: 100,
+        easing,
+        onStart,
+        onDone,
+        passive: true
+      })
+
+      const event = new MouseEvent('click', { cancelable: true })
+      button.dispatchEvent(event)
+      await runAnimation()
+
+      const expectedHookOptions = {
+        element: otherTarget,
+        offset: -100,
+        duration: 100,
+        endPosition: { x: 200, y: 2000 }
+      }
+
+      expect(event.defaultPrevented).toBe(false)
+      expect(window.scrollX).toBe(100)
+      expect(window.scrollY).toBe(1900)
+      expect(easing).toHaveBeenCalled()
+      expect(onStart).toHaveBeenCalledExactlyOnceWith(expectedHookOptions)
+      expect(onDone).toHaveBeenCalledExactlyOnceWith(expectedHookOptions)
+    } finally {
+      action.destroy()
+      otherRef.destroy()
+    }
+  })
+
+  it('replaces previous object options with current global defaults on object update', async () => {
+    const otherTarget = createTarget(2000, 0)
+    const otherRef = scrollRef(otherTarget, 'other')
+    const oldEasing = vi.fn(linear)
+    const oldOnStart = vi.fn()
+    const oldOnDone = vi.fn()
+    const globalEasing = vi.fn(linear)
+    const globalOnStart = vi.fn()
+    const globalOnDone = vi.fn()
+    const button = createButton()
+    const action = scrollTo(button, {
+      ref: 'section',
+      offset: -100,
+      duration: 200,
+      easing: oldEasing,
+      passive: true,
+      onStart: oldOnStart,
+      onDone: oldOnDone
+    })
+
+    try {
+      setGlobalOptions({
+        offset: -20,
+        duration: 100,
+        easing: globalEasing,
+        passive: false,
+        onStart: globalOnStart,
+        onDone: globalOnDone
+      })
+
+      action.update({ ref: 'other' })
+
+      const event = new MouseEvent('click', { cancelable: true })
+      button.dispatchEvent(event)
+      await runAnimation()
+
+      const expectedHookOptions = {
+        element: otherTarget,
+        offset: -20,
+        duration: 100,
+        endPosition: { x: 0, y: 2000 }
+      }
+
+      expect(event.defaultPrevented).toBe(true)
+      expect(window.scrollY).toBe(1980)
+      expect(oldEasing).not.toHaveBeenCalled()
+      expect(oldOnStart).not.toHaveBeenCalled()
+      expect(oldOnDone).not.toHaveBeenCalled()
+      expect(globalEasing).toHaveBeenCalled()
+      expect(globalOnStart).toHaveBeenCalledExactlyOnceWith(expectedHookOptions)
+      expect(globalOnDone).toHaveBeenCalledExactlyOnceWith(expectedHookOptions)
+    } finally {
+      action.destroy()
+      otherRef.destroy()
+    }
+  })
+
+  it('clears previous object options when updated to a string reference', async () => {
+    const otherTarget = createTarget(2000, 0)
+    const otherRef = scrollRef(otherTarget, 'other')
+    const oldEasing = vi.fn(linear)
+    const oldOnStart = vi.fn()
+    const oldOnDone = vi.fn()
+    const globalEasing = vi.fn(linear)
+    const globalOnStart = vi.fn()
+    const globalOnDone = vi.fn()
+    const button = createButton()
+    const action = scrollTo(button, {
+      ref: 'section',
+      offset: -100,
+      duration: 200,
+      easing: oldEasing,
+      passive: true,
+      onStart: oldOnStart,
+      onDone: oldOnDone
+    })
+    const addListenerSpy = vi.spyOn(button, 'addEventListener')
+    const removeListenerSpy = vi.spyOn(button, 'removeEventListener')
+
+    try {
+      setGlobalOptions({
+        offset: -50,
+        duration: 100,
+        easing: globalEasing,
+        passive: false,
+        onStart: globalOnStart,
+        onDone: globalOnDone
+      })
+
+      addListenerSpy.mockClear()
+      removeListenerSpy.mockClear()
+
+      action.update('other')
+
+      expect(removeListenerSpy).toHaveBeenCalledWith(
+        'click',
+        expect.any(Function)
+      )
+      expect(addListenerSpy).toHaveBeenCalledWith(
+        'click',
+        expect.any(Function),
+        { passive: false }
+      )
+
+      const event = new MouseEvent('click', { cancelable: true })
+      button.dispatchEvent(event)
+      await runAnimation()
+
+      const expectedHookOptions = {
+        element: otherTarget,
+        offset: -50,
+        duration: 100,
+        endPosition: { x: 0, y: 2000 }
+      }
+
+      expect(event.defaultPrevented).toBe(true)
+      expect(window.scrollY).toBe(1950)
+      expect(oldEasing).not.toHaveBeenCalled()
+      expect(oldOnStart).not.toHaveBeenCalled()
+      expect(oldOnDone).not.toHaveBeenCalled()
+      expect(globalEasing).toHaveBeenCalled()
+      expect(globalOnStart).toHaveBeenCalledExactlyOnceWith(expectedHookOptions)
+      expect(globalOnDone).toHaveBeenCalledExactlyOnceWith(expectedHookOptions)
+    } finally {
+      action.destroy()
+      otherRef.destroy()
+    }
+  })
+
+  it('updates href on anchor elements for string and object updates', () => {
+    const anchor = document.createElement('a')
+    const action = scrollTo(anchor, 'section')
+
+    try {
+      expect(anchor.getAttribute('href')).toBe('#section')
+
+      action.update('#about-us')
+      expect(anchor.getAttribute('href')).toBe('#about-us')
+
+      action.update({ ref: '#概要' })
+      expect(anchor.getAttribute('href')).toBe('#概要')
+    } finally {
+      action.destroy()
+    }
+  })
+
+  it('re-registers the click listener only when effective passive changes on update', async () => {
+    const button = createButton()
+    const action = scrollTo(button, 'section')
+    const addListenerSpy = vi.spyOn(button, 'addEventListener')
+    const removeListenerSpy = vi.spyOn(button, 'removeEventListener')
+
+    try {
+      action.update({ ref: 'section', offset: -50, passive: false })
+
+      expect(addListenerSpy).not.toHaveBeenCalled()
+      expect(removeListenerSpy).not.toHaveBeenCalled()
+
+      action.update({ ref: 'section', passive: true })
+
+      expect(removeListenerSpy).toHaveBeenCalledWith(
+        'click',
+        expect.any(Function)
+      )
+      expect(addListenerSpy).toHaveBeenCalledWith(
+        'click',
+        expect.any(Function),
+        { passive: true }
+      )
+
+      const passiveEvent = new MouseEvent('click', { cancelable: true })
+      button.dispatchEvent(passiveEvent)
+      await runAnimation()
+
+      expect(passiveEvent.defaultPrevented).toBe(false)
+
+      addListenerSpy.mockClear()
+      removeListenerSpy.mockClear()
+
+      action.update({ ref: 'section', passive: false })
+
+      expect(removeListenerSpy).toHaveBeenCalledWith(
+        'click',
+        expect.any(Function)
+      )
+      expect(addListenerSpy).toHaveBeenCalledWith(
+        'click',
+        expect.any(Function),
+        { passive: false }
+      )
+
+      const activeEvent = new MouseEvent('click', { cancelable: true })
+      button.dispatchEvent(activeEvent)
+      await runAnimation()
+
+      expect(activeEvent.defaultPrevented).toBe(true)
+    } finally {
+      action.destroy()
+    }
+  })
+
+  it('syncs updated options with subsequent global option changes', async () => {
+    const otherTarget = createTarget(2000, 0)
+    const otherRef = scrollRef(otherTarget, 'other')
+    const localOnStart = vi.fn()
+    const globalOnStart = vi.fn()
+    const globalOnDone = vi.fn()
+    const button = createButton()
+    const action = scrollTo(button, 'section')
+
+    try {
+      action.update({
+        ref: 'other',
+        offset: -80,
+        duration: undefined,
+        onStart: localOnStart
+      })
+
+      setGlobalOptions({
+        offset: -200,
+        duration: 100,
+        onStart: globalOnStart,
+        onDone: globalOnDone
+      })
+
+      button.click()
+      await runAnimation()
+
+      const expectedHookOptions = {
+        element: otherTarget,
+        offset: -80,
+        duration: 100,
+        endPosition: { x: 0, y: 2000 }
+      }
+
+      expect(window.scrollY).toBe(1920)
+      expect(localOnStart).toHaveBeenCalledExactlyOnceWith(expectedHookOptions)
+      expect(globalOnStart).not.toHaveBeenCalled()
+      expect(globalOnDone).toHaveBeenCalledExactlyOnceWith(expectedHookOptions)
+    } finally {
+      action.destroy()
+      otherRef.destroy()
+    }
+  })
+
+  it('throws on invalid updates without changing previous behavior', async () => {
+    const anchor = document.createElement('a')
+    document.body.append(anchor)
+
+    const action = scrollTo(anchor, {
+      ref: 'section',
+      offset: -100,
+      duration: 100,
+      passive: true
+    })
+    const addListenerSpy = vi.spyOn(anchor, 'addEventListener')
+    const removeListenerSpy = vi.spyOn(anchor, 'removeEventListener')
+
+    try {
+      expect(() => action.update('')).toThrow('scrollTo require a options')
+      expect(() => action.update({ ref: '' })).toThrow(
+        'scrollTo require a reference'
+      )
+      expect(() => action.update('#')).toThrow('scrollTo require a reference')
+      expect(() => action.update({ ref: '#' })).toThrow(
+        'scrollTo require a reference'
+      )
+
+      expect(anchor.getAttribute('href')).toBe('#section')
+      expect(addListenerSpy).not.toHaveBeenCalled()
+      expect(removeListenerSpy).not.toHaveBeenCalled()
+
+      const event = new MouseEvent('click', { cancelable: true })
+      anchor.dispatchEvent(event)
+      await runAnimation()
+
+      expect(event.defaultPrevented).toBe(false)
+      expect(window.scrollY).toBe(1100)
+    } finally {
+      action.destroy()
+    }
+  })
+
+  it('cleans up listener and global subscription when destroyed after update', async () => {
+    const button = createButton()
+    const onStart = vi.fn()
+    const action = scrollTo(button, 'section')
+
+    action.update({ ref: 'section', passive: true })
+    action.destroy()
+
+    const addListenerSpy = vi.spyOn(button, 'addEventListener')
+    const removeListenerSpy = vi.spyOn(button, 'removeEventListener')
+
+    setGlobalOptions({ passive: false, offset: -100, onStart })
+
+    expect(addListenerSpy).not.toHaveBeenCalled()
+    expect(removeListenerSpy).not.toHaveBeenCalled()
+
+    button.click()
+    await runAnimation()
+
+    expect(onStart).not.toHaveBeenCalled()
+    expect(window.scrollY).toBe(0)
+  })
+
+  it('scrolls to a target whose scrollRef was updated', async () => {
+    const movedTarget = createTarget(1800, 200)
+    const movedRef = scrollRef(movedTarget, 'oldname')
+    const button = createButton()
+    const action = scrollTo(button, { ref: 'newname', duration: 100 })
+
+    try {
+      movedRef.update('newname')
+      button.click()
+      await runAnimation()
+
+      expect(window.scrollX).toBe(200)
+      expect(window.scrollY).toBe(1800)
+    } finally {
+      action.destroy()
+      movedRef.destroy()
+    }
+  })
 })
