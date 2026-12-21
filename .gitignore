@@ -28,3 +28,6 @@ yarn-error.log*
 # Test coverage and failure screenshots
 coverage/
 .vitest/
+
+# TypeScript build info
+*.tsbuildinfo

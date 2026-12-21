@@ -14,6 +14,6 @@
     "declaration": true,
     "outDir": "dist",
     "sourceMap": false,
-    "tsBuildInfoFile": "dist/tsconfig.tsbuildinfo"
+    "tsBuildInfoFile": "tsconfig.tsbuildinfo"
   }
 }
