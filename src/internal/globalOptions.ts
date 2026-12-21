@@ -14,11 +14,10 @@ export const mergeGlobalOptions = (
 }
 
 /**
- * Override global options
+ * Override default global options for subsequent scrolls and mounted `scrollTo` actions.
  *
- * @param options - The global options
+ * @param options - Partial global options to merge into the current defaults
  */
-
 const setGlobalOptions = (options: Partial<GlobalOptions>): void => {
   globalOptions.update(current => assignDefined({ ...current }, options))
 }

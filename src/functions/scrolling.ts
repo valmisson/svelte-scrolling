@@ -5,14 +5,7 @@ import { getElement, getPosition, normalizeReference } from '#shared/utils'
 import { elements } from '#store/index'
 import type { Coord, GlobalOptions, ScrollAxis } from '#types/options'
 
-/**
- * Scroll to coordinates, optionally restricting the offset to a single axis
- *
- * @param endPosition - The target coordinates
- * @param options - An optional param with global options
- * @param axis - An optional axis to restrict the offset to
- */
-
+// Scroll to coordinates, optionally restricting the offset to a single axis.
 const scrollToPosition = async (
   endPosition: Coord,
   options?: Partial<GlobalOptions>,
@@ -31,12 +24,11 @@ const scrollToPosition = async (
 }
 
 /**
- * Scroll to a position on the page
+ * Scroll to a position on the page.
  *
- * @param position - The position
- * @param options - An optional param with global options
+ * @param position - Target vertical `y` offset (scrolls to `{ x: 0, y }`) or `{ x, y }` coordinates
+ * @param options - Optional overrides for global options
  */
-
 export const scrollPosition = async (
   position: Coord | number,
   options?: Partial<GlobalOptions>
@@ -63,12 +55,11 @@ export const scrollPosition = async (
 }
 
 /**
- * Scroll to element
+ * Scroll to an element registered with `scrollRef` or matched by `id`.
  *
- * @param reference - The element reference
- * @param options - An optional param with global options
+ * @param reference - The element reference or `id` (with or without a leading `#`)
+ * @param options - Optional overrides for global options
  */
-
 export const scrollElement = async (
   reference: string,
   options?: Partial<GlobalOptions>
@@ -99,11 +90,10 @@ export const scrollElement = async (
 }
 
 /**
- * Scroll to the top of the page
+ * Scroll to the top of the page, preserving the horizontal scroll position.
  *
- * @param options - An optional param with global options
+ * @param options - Optional overrides for global options
  */
-
 export const scrollTop = async (
   options?: Partial<GlobalOptions>
 ): Promise<void> => {
@@ -111,11 +101,10 @@ export const scrollTop = async (
 }
 
 /**
- * Scroll to the end of the page
+ * Scroll to the bottom of the page, preserving the horizontal scroll position.
  *
- * @param options - An optional param with global options
+ * @param options - Optional overrides for global options
  */
-
 export const scrollBottom = async (
   options?: Partial<GlobalOptions>
 ): Promise<void> => {
@@ -139,11 +128,10 @@ export const scrollBottom = async (
 }
 
 /**
- * Scroll to the end of left the page
+ * Scroll to the left edge of the page, preserving the vertical scroll position.
  *
- * @param options - An optional param with global options
+ * @param options - Optional overrides for global options
  */
-
 export const scrollLeft = async (
   options?: Partial<GlobalOptions>
 ): Promise<void> => {
@@ -151,11 +139,10 @@ export const scrollLeft = async (
 }
 
 /**
- * Scroll to the end of right the page
+ * Scroll to the right edge of the page, preserving the vertical scroll position.
  *
- * @param options - An optional param with global options
+ * @param options - Optional overrides for global options
  */
-
 export const scrollRight = async (
   options?: Partial<GlobalOptions>
 ): Promise<void> => {

@@ -12,11 +12,11 @@ const parseReference = (reference: string): string => {
 }
 
 /**
- * Adds a reference to the elements that `scrollTo` should scroll
+ * Registers an element reference so `scrollTo` and `scrollElement` can scroll to it.
  *
- * @param reference - The reference element
+ * @param node - The DOM element to reference
+ * @param reference - The reference name (with or without a leading `#`)
  */
-
 const scrollRef = (node: HTMLElement, reference: string) => {
   let entry = {
     node,
