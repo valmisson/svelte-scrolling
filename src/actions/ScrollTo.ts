@@ -67,11 +67,11 @@ const parseActionOptions = (
 }
 
 /**
- * Listens for click events and scrolls to elements with smooth animation
+ * Listens for click events and scrolls to the referenced element with smooth animation.
  *
- * @param options - The element reference or global options
+ * @param node - The trigger element
+ * @param options - The target element reference or scroll options (`{ ref, ... }`)
  */
-
 const scrollTo = (node: HTMLElement, options: string | ScrollToOptions) => {
   const initial = parseActionOptions(options)
   const isAnchor = node instanceof HTMLAnchorElement
