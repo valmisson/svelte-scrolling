@@ -1,5 +1,4 @@
 import { get } from 'svelte/store'
-import { getGlobalOptions } from '#internal/globalOptions'
 import scrolling from '#shared/scrolling'
 import {
   assignDefined,
@@ -7,7 +6,7 @@ import {
   getPosition,
   normalizeReference
 } from '#shared/utils'
-import { elements } from '#store/index'
+import { elements, globalOptions } from '#store/index'
 import type { ScrollToOptions } from '#types/options'
 
 // handle with scrolling
@@ -51,35 +50,44 @@ const scrollTo = (node: HTMLElement, options: string | ScrollToOptions) => {
     throw new Error('scrollTo require a options')
   }
 
-  let opts: ScrollToOptions = {
-    ref: '',
-    ...getGlobalOptions()
-  }
+  const actionOptions: ScrollToOptions =
+    typeof options === 'string' ? { ref: options } : { ...options }
 
-  if (typeof options === 'string') {
-    opts.ref = options
-  } else {
-    opts = assignDefined(opts, options)
-  }
-
-  if (!opts.ref || !normalizeReference(opts.ref)) {
+  if (!actionOptions.ref || !normalizeReference(actionOptions.ref)) {
     throw new Error('scrollTo require a reference')
   }
 
   if (node instanceof HTMLAnchorElement) {
-    node.href = `#${normalizeReference(opts.ref)}`
+    node.href = `#${normalizeReference(actionOptions.ref)}`
   }
 
   if (node instanceof HTMLAnchorElement === false) {
     node.style.cursor = 'pointer'
   }
 
+  let opts: ScrollToOptions
+  let listenerPassive: boolean | undefined
+
   const _handler = (event: MouseEvent) => handle(event, opts)
 
-  node.addEventListener('click', _handler, { passive: opts.passive })
+  const unsubscribe = globalOptions.subscribe(current => {
+    opts = assignDefined({ ...current, ref: actionOptions.ref }, actionOptions)
+
+    const nextPassive = Boolean(opts.passive)
+
+    if (listenerPassive !== nextPassive) {
+      if (listenerPassive !== undefined) {
+        node.removeEventListener('click', _handler)
+      }
+
+      node.addEventListener('click', _handler, { passive: nextPassive })
+      listenerPassive = nextPassive
+    }
+  })
 
   return {
     destroy() {
+      unsubscribe()
       node.removeEventListener('click', _handler)
     }
   }

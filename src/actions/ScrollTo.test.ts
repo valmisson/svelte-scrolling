@@ -4,6 +4,7 @@ import {
   createNestedTarget,
   createPage,
   createTarget,
+  linear,
   resetGlobalOptions,
   resetPage,
   runAnimation,
@@ -250,6 +251,220 @@ describe('scrollTo', () => {
     await runAnimation()
 
     expect(window.scrollY).toBe(1100)
+  })
+
+  it('updates when global options change after mount', async () => {
+    const button = createButton()
+    const easing = vi.fn(linear)
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const action = scrollTo(button, 'section')
+    const addListenerSpy = vi.spyOn(button, 'addEventListener')
+    const removeListenerSpy = vi.spyOn(button, 'removeEventListener')
+
+    try {
+      setGlobalOptions({
+        offset: -100,
+        duration: 100,
+        easing,
+        onStart,
+        onDone,
+        passive: true
+      })
+
+      expect(removeListenerSpy).toHaveBeenCalledWith(
+        'click',
+        expect.any(Function)
+      )
+      expect(addListenerSpy).toHaveBeenCalledWith(
+        'click',
+        expect.any(Function),
+        { passive: true }
+      )
+
+      const passiveEvent = new MouseEvent('click', { cancelable: true })
+      button.dispatchEvent(passiveEvent)
+      await runAnimation()
+
+      const expectedHookOptions = expect.objectContaining({
+        element: target,
+        offset: -100,
+        duration: 100,
+        endPosition: { x: 300, y: 1200 }
+      })
+
+      expect(passiveEvent.defaultPrevented).toBe(false)
+      expect(window.scrollY).toBe(1100)
+      expect(easing).toHaveBeenCalled()
+      expect(onStart).toHaveBeenCalledExactlyOnceWith(expectedHookOptions)
+      expect(onDone).toHaveBeenCalledExactlyOnceWith(expectedHookOptions)
+
+      addListenerSpy.mockClear()
+      removeListenerSpy.mockClear()
+
+      setGlobalOptions({ passive: false })
+
+      expect(removeListenerSpy).toHaveBeenCalledWith(
+        'click',
+        expect.any(Function)
+      )
+      expect(addListenerSpy).toHaveBeenCalledWith(
+        'click',
+        expect.any(Function),
+        { passive: false }
+      )
+
+      const activeEvent = new MouseEvent('click', { cancelable: true })
+      button.dispatchEvent(activeEvent)
+      await runAnimation()
+
+      expect(activeEvent.defaultPrevented).toBe(true)
+    } finally {
+      action.destroy()
+    }
+  })
+
+  it('does not re-register the click listener when passive is unchanged', () => {
+    const button = createButton()
+    const action = scrollTo(button, 'section')
+    const addListenerSpy = vi.spyOn(button, 'addEventListener')
+    const removeListenerSpy = vi.spyOn(button, 'removeEventListener')
+
+    try {
+      setGlobalOptions({ offset: -50, duration: 200 })
+
+      expect(addListenerSpy).not.toHaveBeenCalled()
+      expect(removeListenerSpy).not.toHaveBeenCalled()
+    } finally {
+      action.destroy()
+    }
+  })
+
+  it('keeps per-action options over updated global options', async () => {
+    const button = createButton()
+    const localEasing = vi.fn(linear)
+    const localOnStart = vi.fn()
+    const localOnDone = vi.fn()
+    const globalEasing = vi.fn(linear)
+    const globalOnStart = vi.fn()
+    const globalOnDone = vi.fn()
+    const action = scrollTo(button, {
+      ref: 'section',
+      duration: 100,
+      offset: -50,
+      easing: localEasing,
+      passive: false,
+      onStart: localOnStart,
+      onDone: localOnDone
+    })
+    const addListenerSpy = vi.spyOn(button, 'addEventListener')
+    const removeListenerSpy = vi.spyOn(button, 'removeEventListener')
+
+    try {
+      setGlobalOptions({
+        duration: 300,
+        offset: -200,
+        easing: globalEasing,
+        passive: true,
+        onStart: globalOnStart,
+        onDone: globalOnDone
+      })
+
+      expect(addListenerSpy).not.toHaveBeenCalled()
+      expect(removeListenerSpy).not.toHaveBeenCalled()
+
+      const event = new MouseEvent('click', { cancelable: true })
+      button.dispatchEvent(event)
+      await runAnimation()
+
+      const expectedHookOptions = expect.objectContaining({
+        element: target,
+        duration: 100,
+        offset: -50,
+        endPosition: { x: 300, y: 1200 }
+      })
+
+      expect(event.defaultPrevented).toBe(true)
+      expect(window.scrollY).toBe(1150)
+      expect(localEasing).toHaveBeenCalled()
+      expect(localOnStart).toHaveBeenCalledExactlyOnceWith(expectedHookOptions)
+      expect(localOnDone).toHaveBeenCalledExactlyOnceWith(expectedHookOptions)
+      expect(globalEasing).not.toHaveBeenCalled()
+      expect(globalOnStart).not.toHaveBeenCalled()
+      expect(globalOnDone).not.toHaveBeenCalled()
+    } finally {
+      action.destroy()
+    }
+  })
+
+  it('falls back to updated global options for explicit undefined options', async () => {
+    const button = createButton()
+    const updatedEasing = vi.fn(linear)
+    const updatedOnStart = vi.fn()
+    const updatedOnDone = vi.fn()
+    const action = scrollTo(button, {
+      ref: 'section',
+      duration: undefined,
+      offset: undefined,
+      easing: undefined,
+      passive: undefined,
+      onStart: undefined,
+      onDone: undefined
+    })
+
+    try {
+      setGlobalOptions({
+        duration: 100,
+        offset: -100,
+        easing: updatedEasing,
+        passive: true,
+        onStart: updatedOnStart,
+        onDone: updatedOnDone
+      })
+
+      const event = new MouseEvent('click', { cancelable: true })
+      button.dispatchEvent(event)
+      await runAnimation()
+
+      const expectedHookOptions = expect.objectContaining({
+        element: target,
+        duration: 100,
+        offset: -100,
+        endPosition: { x: 300, y: 1200 }
+      })
+
+      expect(event.defaultPrevented).toBe(false)
+      expect(window.scrollY).toBe(1100)
+      expect(updatedEasing).toHaveBeenCalled()
+      expect(updatedOnStart).toHaveBeenCalledExactlyOnceWith(
+        expectedHookOptions
+      )
+      expect(updatedOnDone).toHaveBeenCalledExactlyOnceWith(expectedHookOptions)
+    } finally {
+      action.destroy()
+    }
+  })
+
+  it('unsubscribes from global options when destroyed', async () => {
+    const button = createButton()
+    const onStart = vi.fn()
+    const action = scrollTo(button, 'section')
+
+    action.destroy()
+
+    const addListenerSpy = vi.spyOn(button, 'addEventListener')
+    const removeListenerSpy = vi.spyOn(button, 'removeEventListener')
+
+    setGlobalOptions({ passive: true, offset: -100, onStart })
+
+    expect(addListenerSpy).not.toHaveBeenCalled()
+    expect(removeListenerSpy).not.toHaveBeenCalled()
+
+    button.click()
+    await runAnimation()
+
+    expect(onStart).not.toHaveBeenCalled()
+    expect(window.scrollY).toBe(0)
   })
 
   it('ignores explicit undefined options', async () => {
