@@ -290,6 +290,39 @@ describe('scrollElement', () => {
     ref.destroy()
   })
 
+  it('scrolls to a non-ASCII-only scrollRef reference with or without a leading hash', async () => {
+    const ref = scrollRef(createTarget(1200, 300), '概要')
+
+    try {
+      await finish(scrollElement('概要', { duration: 100 }))
+
+      expect(window.scrollX).toBe(300)
+      expect(window.scrollY).toBe(1200)
+
+      window.scroll(0, 0)
+
+      await finish(scrollElement('#概要', { duration: 100 }))
+
+      expect(window.scrollX).toBe(300)
+      expect(window.scrollY).toBe(1200)
+    } finally {
+      ref.destroy()
+    }
+  })
+
+  it('scrolls to a hash-prefixed non-ASCII-only scrollRef reference', async () => {
+    const ref = scrollRef(createTarget(1200, 300), '#概要')
+
+    try {
+      await finish(scrollElement('概要', { duration: 100 }))
+
+      expect(window.scrollX).toBe(300)
+      expect(window.scrollY).toBe(1200)
+    } finally {
+      ref.destroy()
+    }
+  })
+
   it('scrolls to a remaining reference after another scrollRef is destroyed', async () => {
     const refA = scrollRef(createTarget(600, 0), 'sectiona')
     const refB = scrollRef(createTarget(1200, 300), 'sectionb')
@@ -386,6 +419,9 @@ describe('scrollElement', () => {
 
   it('throws without a valid reference', async () => {
     await expect(scrollElement('')).rejects.toThrow(
+      'scrollElement require a reference valid'
+    )
+    await expect(scrollElement('#')).rejects.toThrow(
       'scrollElement require a reference valid'
     )
     await expect(scrollElement(1 as unknown as string)).rejects.toThrow(

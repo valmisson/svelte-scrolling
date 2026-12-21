@@ -1,4 +1,4 @@
-import { sanitize } from '#shared/utils'
+import { normalizeReference, sanitize } from '#shared/utils'
 import { elements } from '#store/index'
 
 /**
@@ -8,13 +8,15 @@ import { elements } from '#store/index'
  */
 
 const scrollRef = (node: HTMLElement, reference: string) => {
-  if (!reference) {
+  const normalizedReference = reference ? normalizeReference(reference) : ''
+
+  if (!normalizedReference) {
     throw new Error('scrollRef require a reference')
   }
 
   const entry = {
     node,
-    reference: sanitize(reference)
+    reference: sanitize(normalizedReference) || normalizedReference
   }
 
   elements.update(list => [...list, entry])

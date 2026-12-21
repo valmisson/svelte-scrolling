@@ -16,6 +16,50 @@ describe('scrollRef', () => {
     )
   })
 
+  it('throws when the reference is only a hash', () => {
+    expect(() => scrollRef(createTarget(0), '#')).toThrow(
+      'scrollRef require a reference'
+    )
+    expect(get(elements)).toEqual([])
+  })
+
+  it('keeps backwards-compatible sanitized storage for ASCII references', () => {
+    const node = createTarget(0)
+    const ref = scrollRef(node, '#About-Us')
+
+    try {
+      expect(get(elements)).toContainEqual({ node, reference: 'aboutus' })
+      expect(getElement(get(elements), 'about-us')).toBe(node)
+      expect(getElement(get(elements), '#About-Us')).toBe(node)
+    } finally {
+      ref.destroy()
+    }
+  })
+
+  it('registers non-ASCII-only references with or without a leading hash', () => {
+    const nodeA = createTarget(0)
+    const nodeB = createTarget(100)
+    const refA = scrollRef(nodeA, '概要')
+
+    try {
+      expect(get(elements)).toContainEqual({ node: nodeA, reference: '概要' })
+      expect(getElement(get(elements), '概要')).toBe(nodeA)
+      expect(getElement(get(elements), '#概要')).toBe(nodeA)
+    } finally {
+      refA.destroy()
+    }
+
+    const refB = scrollRef(nodeB, '#概要')
+
+    try {
+      expect(get(elements)).toContainEqual({ node: nodeB, reference: '概要' })
+      expect(getElement(get(elements), '概要')).toBe(nodeB)
+      expect(getElement(get(elements), '#概要')).toBe(nodeB)
+    } finally {
+      refB.destroy()
+    }
+  })
+
   it('registers the element with its reference', () => {
     const node = createTarget(0)
     const ref = scrollRef(node, 'section')
