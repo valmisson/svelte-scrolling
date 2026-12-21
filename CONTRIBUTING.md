@@ -36,6 +36,12 @@ Usage, options and examples are in the [README](README.md). If something is miss
 
 - Every pull request closes an issue. For a bug, it's fine to open the pull request right after the issue. For a feature or a larger change, wait until it is agreed on in the issue, so your work isn't spent on something that won't be merged.
 - Keep pull requests small and focused on one issue. They are easier to review and faster to merge.
+- Check all related entry points for the same problem instead of leaving sibling files half-fixed:
+  - `scrollTo` and `scrollRef` actions (`src/actions/`)
+  - `scrollElement` and `scrollPosition` (`src/functions/scrolling.ts`)
+  - edge helpers: `scrollTop`, `scrollBottom`, `scrollLeft` and `scrollRight` (`src/functions/scrolling.ts`)
+  - `setGlobalOptions` (`src/internal/globalOptions.ts`)
+  - deep imports from `svelte-scrolling/dist/*`
 - Version 1.x does not accept breaking changes. The public API includes every export, every option, the current behavior and deep imports from `svelte-scrolling/dist/*`.
 
 ### Setup

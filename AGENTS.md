@@ -74,9 +74,15 @@ Do not edit by hand:
 1. Work only on an existing issue. Read it fully, including **Out of scope**, and do only what it asks.
 2. An issue only contains work of its own type: a fix that users notice is a `Bug` issue, never part of an `Infra` or `Feature` issue.
 3. If you notice a bug or an improvement outside the issue, even in the lines you are changing, do not fix it: tell the maintainer, so it gets its own issue.
-4. Branch from `develop` as `type/N-short-description` (for example `fix/21-scrollref-destroy`). A hotfix for a released version branches from `main` instead, with the same naming. Release branches (`chore/release-vX.Y.Z`) and their pull requests have no issue and follow [`.github/RELEASING.md`](.github/RELEASING.md).
-5. Before finishing, run `npm run verify` and `npm run build`, and update `README.md` if the public API changed.
-6. Finish with a summary of what changed and how it was checked, and let the maintainer review it.
+4. Check all related entry points for the same problem instead of leaving sibling files half-fixed (unless the issue puts them **Out of scope**, in which case flag them to the maintainer):
+   - `scrollTo` and `scrollRef` (`src/actions/`)
+   - `scrollElement` and `scrollPosition` (`src/functions/scrolling.ts`)
+   - edge helpers: `scrollTop`, `scrollBottom`, `scrollLeft` and `scrollRight` (`src/functions/scrolling.ts`)
+   - `setGlobalOptions` (`src/internal/globalOptions.ts`)
+   - deep imports from `svelte-scrolling/dist/*`
+5. Branch from `develop` as `type/N-short-description` (for example `fix/21-scrollref-destroy`). A hotfix for a released version branches from `main` instead, with the same naming. Release branches (`chore/release-vX.Y.Z`) and their pull requests have no issue and follow [`.github/RELEASING.md`](.github/RELEASING.md).
+6. Before finishing, run `npm run verify` and `npm run build`, and update `README.md` if the public API changed.
+7. Finish with a summary of what changed and how it was checked, and let the maintainer review it.
 
 ## What needs the maintainer's explicit request
 
