@@ -78,4 +78,59 @@ describe('global options', () => {
     expect(getGlobalOptions().duration).toBe(100)
     expect(getGlobalOptions().offset).toBe(0)
   })
+
+  it('returns a copy of the global options', () => {
+    const current = getGlobalOptions()
+
+    expect(current).not.toBe(get(globalOptions))
+    expect(current).not.toBe(getGlobalOptions())
+
+    current.offset = 999
+
+    expect(get(globalOptions).offset).toBe(0)
+    expect(getGlobalOptions().offset).toBe(0)
+  })
+
+  it('updates the globalOptions store immutably', () => {
+    const previous = get(globalOptions)
+
+    setGlobalOptions({ duration: 100 })
+
+    const next = get(globalOptions)
+
+    expect(next).not.toBe(previous)
+    expect(previous.duration).toBe(500)
+    expect(next.duration).toBe(100)
+    expect(next.offset).toBe(0)
+  })
+
+  it('stays in sync with direct globalOptions store updates', () => {
+    globalOptions.set({
+      ...get(globalOptions),
+      duration: 250,
+      offset: -50
+    })
+
+    expect(getGlobalOptions().duration).toBe(250)
+    expect(getGlobalOptions().offset).toBe(-50)
+    expect(mergeGlobalOptions({ offset: 20 }).duration).toBe(250)
+    expect(mergeGlobalOptions({ offset: 20 }).offset).toBe(20)
+
+    setGlobalOptions({ passive: true })
+
+    expect(getGlobalOptions()).toEqual(
+      expect.objectContaining({
+        duration: 250,
+        offset: -50,
+        passive: true
+      })
+    )
+    expect(get(globalOptions)).toEqual(
+      expect.objectContaining({
+        duration: 250,
+        offset: -50,
+        passive: true
+      })
+    )
+  })
 })

@@ -3,14 +3,14 @@ import { assignDefined } from '#shared/utils'
 import { globalOptions } from '#store/index'
 import type { GlobalOptions } from '#types/options'
 
-const globalOpts = get(globalOptions)
-
 export const getGlobalOptions = (): GlobalOptions => {
-  return globalOpts
+  return { ...get(globalOptions) }
 }
 
-export const mergeGlobalOptions = (options?: Partial<GlobalOptions>) => {
-  return assignDefined({ ...globalOpts }, options)
+export const mergeGlobalOptions = (
+  options?: Partial<GlobalOptions>
+): GlobalOptions => {
+  return assignDefined(getGlobalOptions(), options)
 }
 
 /**
@@ -20,7 +20,7 @@ export const mergeGlobalOptions = (options?: Partial<GlobalOptions>) => {
  */
 
 const setGlobalOptions = (options: Partial<GlobalOptions>): void => {
-  globalOptions.update(() => assignDefined(globalOpts, options))
+  globalOptions.update(current => assignDefined({ ...current }, options))
 }
 
 export default setGlobalOptions
