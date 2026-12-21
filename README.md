@@ -152,6 +152,19 @@ Scroll to a position on the page
 </script>
 ```
 
+### TypeScript
+
+The public types are exported from the package entry point:
+
+```ts
+import type {
+  Coord,
+  GlobalOptions,
+  HooksOptions,
+  ScrollToOptions
+} from 'svelte-scrolling'
+```
+
 ## Changelog
 
 The changes in each version are in [CHANGELOG.md](CHANGELOG.md).
