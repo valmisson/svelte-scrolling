@@ -29,7 +29,7 @@ The `pre-commit` hook runs `npm run verify` and `npm test`. The tests need Chrom
 Read "Testing" in `CONTRIBUTING.md`. In short:
 
 - Tests sit next to the file they test (`src/**/name.test.ts`); shared helpers are in `test/helpers.ts`. Neither is part of the build.
-- Every change to `src/` keeps coverage at 100% of lines, functions and statements.
+- Every change to `src/` keeps coverage at 100% of lines, branches, functions and statements.
 - A bug fix starts with a test that fails without the fix.
 - No fixed sleeps: use `useFakeClock` and `runAnimation` for animations, and restore the page and global options after each test.
 
