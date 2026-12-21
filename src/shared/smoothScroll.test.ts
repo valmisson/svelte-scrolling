@@ -131,7 +131,7 @@ describe('smoothScroll', () => {
     expect(callback).toHaveBeenLastCalledWith({ x: 200, y: 400 })
   })
 
-  it('removes the wheel listener on normal completion', async () => {
+  it('removes the wheel and touchstart listeners on normal completion', async () => {
     const addSpy = vi.spyOn(window, 'addEventListener')
     const removeSpy = vi.spyOn(window, 'removeEventListener')
     const callback = vi.fn()
@@ -146,16 +146,21 @@ describe('smoothScroll', () => {
       callback
     )
 
-    const wheelListener = addSpy.mock.calls.find(
-      ([type]) => type === 'wheel'
-    )?.[1]
+    const wheelCall = addSpy.mock.calls.find(([type]) => type === 'wheel')
+    const touchstartCall = addSpy.mock.calls.find(
+      ([type]) => type === 'touchstart'
+    )
 
     await runAnimation()
     const completed = await done
 
     expect(completed).toBe(true)
-    expect(wheelListener).toBeDefined()
-    expect(removeSpy).toHaveBeenCalledWith('wheel', wheelListener)
+    expect(wheelCall?.[1]).toBeDefined()
+    expect(wheelCall?.[2]).toEqual({ passive: true })
+    expect(touchstartCall?.[1]).toBeDefined()
+    expect(touchstartCall?.[2]).toEqual({ passive: true })
+    expect(removeSpy).toHaveBeenCalledWith('wheel', wheelCall?.[1])
+    expect(removeSpy).toHaveBeenCalledWith('touchstart', touchstartCall?.[1])
   })
 
   it('stops the animation on a wheel event', async () => {
@@ -175,9 +180,13 @@ describe('smoothScroll', () => {
       callback
     )
 
-    const wheelListener = addSpy.mock.calls.find(
-      ([type]) => type === 'wheel'
-    )?.[1]
+    const wheelCall = addSpy.mock.calls.find(([type]) => type === 'wheel')
+    const touchstartCall = addSpy.mock.calls.find(
+      ([type]) => type === 'touchstart'
+    )
+
+    expect(wheelCall?.[2]).toEqual({ passive: true })
+    expect(touchstartCall?.[2]).toEqual({ passive: true })
 
     vi.advanceTimersToNextFrame()
     expect(callback).toHaveBeenCalledTimes(1)
@@ -188,7 +197,53 @@ describe('smoothScroll', () => {
     window.dispatchEvent(new WheelEvent('wheel'))
 
     expect(cancelSpy).toHaveBeenCalledWith(pendingFrameId)
-    expect(removeSpy).toHaveBeenCalledWith('wheel', wheelListener)
+    expect(removeSpy).toHaveBeenCalledWith('wheel', wheelCall?.[1])
+    expect(removeSpy).toHaveBeenCalledWith('touchstart', touchstartCall?.[1])
+    await expect(done).resolves.toBe(false)
+
+    vi.advanceTimersToNextFrame()
+    vi.advanceTimersByTime(200)
+
+    expect(callback).toHaveBeenCalledTimes(1)
+    expect(callback).not.toHaveBeenCalledWith({ x: 200, y: 400 })
+  })
+
+  it('stops the animation on a touchstart event', async () => {
+    const addSpy = vi.spyOn(window, 'addEventListener')
+    const removeSpy = vi.spyOn(window, 'removeEventListener')
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame')
+    const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame')
+    const callback = vi.fn()
+
+    const done = smoothScroll(
+      {
+        start: { x: 0, y: 0 },
+        end: { x: 200, y: 400 },
+        duration: 100,
+        easing: linear
+      },
+      callback
+    )
+
+    const wheelCall = addSpy.mock.calls.find(([type]) => type === 'wheel')
+    const touchstartCall = addSpy.mock.calls.find(
+      ([type]) => type === 'touchstart'
+    )
+
+    expect(wheelCall?.[2]).toEqual({ passive: true })
+    expect(touchstartCall?.[2]).toEqual({ passive: true })
+
+    vi.advanceTimersToNextFrame()
+    expect(callback).toHaveBeenCalledTimes(1)
+
+    const pendingFrameId =
+      rafSpy.mock.results[rafSpy.mock.results.length - 1]?.value
+
+    window.dispatchEvent(new Event('touchstart'))
+
+    expect(cancelSpy).toHaveBeenCalledWith(pendingFrameId)
+    expect(removeSpy).toHaveBeenCalledWith('wheel', wheelCall?.[1])
+    expect(removeSpy).toHaveBeenCalledWith('touchstart', touchstartCall?.[1])
     await expect(done).resolves.toBe(false)
 
     vi.advanceTimersToNextFrame()
@@ -219,6 +274,9 @@ describe('smoothScroll', () => {
     const firstWheelListener = addSpy.mock.calls.find(
       ([type]) => type === 'wheel'
     )?.[1]
+    const firstTouchstartListener = addSpy.mock.calls.find(
+      ([type]) => type === 'touchstart'
+    )?.[1]
 
     vi.advanceTimersToNextFrame()
     expect(firstCallback).toHaveBeenCalledTimes(1)
@@ -238,6 +296,10 @@ describe('smoothScroll', () => {
 
     expect(cancelSpy).toHaveBeenCalledWith(firstPendingFrameId)
     expect(removeSpy).toHaveBeenCalledWith('wheel', firstWheelListener)
+    expect(removeSpy).toHaveBeenCalledWith(
+      'touchstart',
+      firstTouchstartListener
+    )
     await expect(first).resolves.toBe(false)
 
     await runAnimation()

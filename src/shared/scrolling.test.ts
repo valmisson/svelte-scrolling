@@ -123,6 +123,25 @@ describe('scrolling', () => {
     expect(window.scrollY).toBeLessThan(1000)
   })
 
+  it('resolves to false and stops scrolling on a touchstart event', async () => {
+    const done = scrolling(
+      { x: 300, y: 1000 },
+      { duration: 100, offset: 0, easing: linear }
+    )
+
+    vi.advanceTimersToNextFrame()
+
+    const scrollSpy = vi.spyOn(window, 'scroll')
+
+    window.dispatchEvent(new Event('touchstart'))
+
+    await expect(done).resolves.toBe(false)
+    await runAnimation()
+
+    expect(scrollSpy).not.toHaveBeenCalled()
+    expect(window.scrollY).toBeLessThan(1000)
+  })
+
   it('scrolls accurately when CSS scroll-behavior is smooth', async () => {
     document.documentElement.style.scrollBehavior = 'smooth'
 

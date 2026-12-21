@@ -213,6 +213,27 @@ describe('scrollPosition', () => {
     expect(window.scrollY).toBeLessThan(1000)
   })
 
+  it('resolves without calling onDone when interrupted by touchstart', async () => {
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+
+    const scroll = scrollPosition(1000, { duration: 500, onStart, onDone })
+
+    vi.advanceTimersToNextFrame()
+
+    const scrollSpy = vi.spyOn(window, 'scroll')
+
+    window.dispatchEvent(new Event('touchstart'))
+
+    await scroll
+    await runAnimation()
+
+    expect(scrollSpy).not.toHaveBeenCalled()
+    expect(onStart).toHaveBeenCalledTimes(1)
+    expect(onDone).not.toHaveBeenCalled()
+    expect(window.scrollY).toBeLessThan(1000)
+  })
+
   it('cancels an in-progress scroll when a new scroll starts', async () => {
     const firstOnStart = vi.fn()
     const firstOnDone = vi.fn()
@@ -368,6 +389,24 @@ describe('scrollElement', () => {
 
     vi.advanceTimersToNextFrame()
     window.dispatchEvent(new WheelEvent('wheel'))
+
+    await scroll
+    await runAnimation()
+
+    expect(onStart).toHaveBeenCalledTimes(1)
+    expect(onDone).not.toHaveBeenCalled()
+    expect(window.scrollY).toBeLessThan(1200)
+  })
+
+  it('resolves without calling onDone when interrupted by touchstart', async () => {
+    createTarget(1200, 0, 'section')
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+
+    const scroll = scrollElement('section', { duration: 500, onStart, onDone })
+
+    vi.advanceTimersToNextFrame()
+    window.dispatchEvent(new Event('touchstart'))
 
     await scroll
     await runAnimation()

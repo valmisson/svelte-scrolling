@@ -12,6 +12,16 @@ const currentPosition = (
   return start + (end - start) * easing(elapsed / duration)
 }
 
+const addInterruptListeners = (listener: EventListener): void => {
+  window.addEventListener('wheel', listener, { passive: true })
+  window.addEventListener('touchstart', listener, { passive: true })
+}
+
+const removeInterruptListeners = (listener: EventListener): void => {
+  window.removeEventListener('wheel', listener)
+  window.removeEventListener('touchstart', listener)
+}
+
 let stopActiveAnimation: (() => void) | null = null
 
 const smoothScroll = async (
@@ -28,7 +38,7 @@ const smoothScroll = async (
     const stopAnimation = (): void => {
       stopActiveAnimation = null
       window.cancelAnimationFrame(frameId)
-      window.removeEventListener('wheel', stopAnimation)
+      removeInterruptListeners(stopAnimation)
       resolve(false)
     }
 
@@ -55,7 +65,7 @@ const smoothScroll = async (
 
       if (duration <= 0 || elapsed >= duration) {
         stopActiveAnimation = null
-        window.removeEventListener('wheel', stopAnimation)
+        removeInterruptListeners(stopAnimation)
         resolve(true)
         return
       }
@@ -64,7 +74,7 @@ const smoothScroll = async (
     }
 
     stopActiveAnimation = stopAnimation
-    window.addEventListener('wheel', stopAnimation)
+    addInterruptListeners(stopAnimation)
 
     frameId = window.requestAnimationFrame(step)
   })
