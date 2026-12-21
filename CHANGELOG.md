@@ -1,3 +1,34 @@
+## [1.6.0](https://github.com/valmisson/svelte-scrolling/compare/v1.5.1...v1.6.0) (2026-12-21)
+
+### Features
+
+* **actions:** allow modifier clicks on anchor scrollTo links ([#90](https://github.com/valmisson/svelte-scrolling/issues/90)) ([26691a7](https://github.com/valmisson/svelte-scrolling/commit/26691a7cf508f7efb61572275ce6a1b51c72144d))
+* **actions:** support update() in scrollTo and scrollRef ([#89](https://github.com/valmisson/svelte-scrolling/issues/89)) ([1a2e3ec](https://github.com/valmisson/svelte-scrolling/commit/1a2e3ec09ef4096c79b07cda316b197507cb607f))
+* **core:** export public TypeScript types from entry point ([#88](https://github.com/valmisson/svelte-scrolling/issues/88)) ([0019fe3](https://github.com/valmisson/svelte-scrolling/commit/0019fe336dceb3c556bb43cc3e0b27e1d9e3882d))
+
+### Bug Fixes
+
+* **actions:** keep other references when a scrollRef is destroyed ([#55](https://github.com/valmisson/svelte-scrolling/issues/55)) ([58a6f6a](https://github.com/valmisson/svelte-scrolling/commit/58a6f6a005b13299d526bb216a131419f39cd9a8))
+* **actions:** stop triggering scrollTo on touchstart ([#50](https://github.com/valmisson/svelte-scrolling/issues/50)) ([f4b54ac](https://github.com/valmisson/svelte-scrolling/commit/f4b54acb140caa19857c9f42601ee59390e6359d))
+* **actions:** sync scrollTo with global options updates ([#87](https://github.com/valmisson/svelte-scrolling/issues/87)) ([e4f905b](https://github.com/valmisson/svelte-scrolling/commit/e4f905b4ace5a08d6fc859d74cd750fc9f805142))
+* **build:** add .js extensions to relative esm imports ([#57](https://github.com/valmisson/svelte-scrolling/issues/57)) ([2d48046](https://github.com/valmisson/svelte-scrolling/commit/2d480464175c797bfbad4c2748569ea66c5ff933))
+* **core:** accept partial options in setGlobalOptions ([#51](https://github.com/valmisson/svelte-scrolling/issues/51)) ([320e7ed](https://github.com/valmisson/svelte-scrolling/commit/320e7edcf15c10387150d084e89ae88b8dfa4009))
+* **core:** apply offset only to active axis in single-axis scrolls ([#82](https://github.com/valmisson/svelte-scrolling/issues/82)) ([898719c](https://github.com/valmisson/svelte-scrolling/commit/898719c78ef1a4b8c22ed4521dd935610587aae4))
+* **core:** cancel active scroll animation when a new scroll starts ([#63](https://github.com/valmisson/svelte-scrolling/issues/63)) ([bb42134](https://github.com/valmisson/svelte-scrolling/commit/bb421344a70b3619aa51ad6072cc30958c60f7f0))
+* **core:** clean up wheel listener and settle interrupted scrolls ([#60](https://github.com/valmisson/svelte-scrolling/issues/60)) ([9d497bd](https://github.com/valmisson/svelte-scrolling/commit/9d497bd233a262e73f98657f8bfb5d7a5a0e7b06))
+* **core:** compute document-relative coordinates in getPosition ([#59](https://github.com/valmisson/svelte-scrolling/issues/59)) ([6a8580a](https://github.com/valmisson/svelte-scrolling/commit/6a8580a344a56a700af17528bc699da4f2e5f64f))
+* **core:** finish zero-duration scrolls in one frame ([#52](https://github.com/valmisson/svelte-scrolling/issues/52)) ([20d1e57](https://github.com/valmisson/svelte-scrolling/commit/20d1e57efbed0119be9487cf2468178ab6923686))
+* **core:** guard non-finite values and errors in scroll animations ([#85](https://github.com/valmisson/svelte-scrolling/issues/85)) ([f6943d8](https://github.com/valmisson/svelte-scrolling/commit/f6943d8f18544864f6174fe24af74f7e1613f763))
+* **core:** ignore explicit undefined options ([#58](https://github.com/valmisson/svelte-scrolling/issues/58)) ([fc36b47](https://github.com/valmisson/svelte-scrolling/commit/fc36b4767db11240095b9518213a18a545c26dd3))
+* **core:** interrupt scroll animation on touchstart ([#84](https://github.com/valmisson/svelte-scrolling/issues/84)) ([d830c17](https://github.com/valmisson/svelte-scrolling/commit/d830c178fbe8b0954bad7e5e3f98684570f35bc5))
+* **core:** preserve valid id characters when resolving elements ([#56](https://github.com/valmisson/svelte-scrolling/issues/56)) ([b1179d9](https://github.com/valmisson/svelte-scrolling/commit/b1179d9d843547038817b9d4182944c0450e4a71))
+* **core:** reject hash-only and match non-ASCII scrollRef references ([#86](https://github.com/valmisson/svelte-scrolling/issues/86)) ([a6487e1](https://github.com/valmisson/svelte-scrolling/commit/a6487e1edfb9ade94e62212cf61f3e6cde709fa1))
+* **core:** use instant scroll behavior per animation frame ([#83](https://github.com/valmisson/svelte-scrolling/issues/83)) ([f30e097](https://github.com/valmisson/svelte-scrolling/commit/f30e0979d9aaaaeb9463bbeb3eee16354e6fd77e))
+* **functions:** accept zero as a scroll position ([#53](https://github.com/valmisson/svelte-scrolling/issues/53)) ([87a6119](https://github.com/valmisson/svelte-scrolling/commit/87a6119973cadec179d6d7150c4ecc30f9cc0b17))
+* **functions:** pass element to scrollElement hooks ([#54](https://github.com/valmisson/svelte-scrolling/issues/54)) ([0345d1f](https://github.com/valmisson/svelte-scrolling/commit/0345d1fb038c885780ff33e27a408e8aef1df211))
+* **functions:** preserve perpendicular scroll axis in edge helpers ([#62](https://github.com/valmisson/svelte-scrolling/issues/62)) ([1c3202a](https://github.com/valmisson/svelte-scrolling/commit/1c3202a486a3ad04dde5dd48bb951727041e5ee3))
+* **functions:** target max scroll in scrollBottom and scrollRight ([#61](https://github.com/valmisson/svelte-scrolling/issues/61)) ([4d7d37f](https://github.com/valmisson/svelte-scrolling/commit/4d7d37f1efaadb89701c137e94c3c1119f5fa7e8))
+
 ## [1.5.1](https://github.com/valmisson/svelte-scrolling/compare/v1.5.0...v1.5.1) (2024-12-03)
 
 
