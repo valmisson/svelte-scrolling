@@ -1,16 +1,17 @@
-import type { Coord, GlobalOptions } from '#types/options'
+import type { Coord, GlobalOptions, ScrollAxis } from '#types/options'
 import smoothScroll from './smoothScroll.js'
 
 const scrolling = async (
   coord: Coord,
-  options: GlobalOptions
+  options: GlobalOptions,
+  axis?: ScrollAxis
 ): Promise<boolean> => {
   const { duration, easing, offset } = options
 
   const startY = window.scrollY
   const startX = window.scrollX
-  const endX = coord.x + offset
-  const endY = coord.y + offset
+  const endX = axis === 'y' ? coord.x : coord.x + offset
+  const endY = axis === 'x' ? coord.y : coord.y + offset
 
   return smoothScroll(
     {

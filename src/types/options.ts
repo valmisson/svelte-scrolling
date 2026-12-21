@@ -3,6 +3,8 @@ export interface Coord {
   y: number
 }
 
+export type ScrollAxis = 'x' | 'y'
+
 export interface HooksOptions {
   element?: HTMLElement
   offset: number

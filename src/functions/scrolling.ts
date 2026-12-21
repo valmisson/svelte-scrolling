@@ -3,7 +3,32 @@ import { mergeGlobalOptions } from '#internal/globalOptions'
 import scrolling from '#shared/scrolling'
 import { getElement, getPosition } from '#shared/utils'
 import { elements } from '#store/index'
-import type { Coord, GlobalOptions } from '#types/options'
+import type { Coord, GlobalOptions, ScrollAxis } from '#types/options'
+
+/**
+ * Scroll to coordinates, optionally restricting the offset to a single axis
+ *
+ * @param endPosition - The target coordinates
+ * @param options - An optional param with global options
+ * @param axis - An optional axis to restrict the offset to
+ */
+
+const scrollToPosition = async (
+  endPosition: Coord,
+  options?: Partial<GlobalOptions>,
+  axis?: ScrollAxis
+): Promise<void> => {
+  const _options = mergeGlobalOptions(options)
+  const { duration, offset, onStart, onDone } = _options
+
+  onStart?.({ offset, duration, endPosition })
+
+  const completed = await scrolling(endPosition, _options, axis)
+
+  if (completed) {
+    onDone?.({ offset, duration, endPosition })
+  }
+}
 
 /**
  * Scroll to a position on the page
@@ -21,20 +46,11 @@ export const scrollPosition = async (
   }
 
   if (typeof position === 'number') {
-    position = { x: 0, y: position }
+    await scrollToPosition({ x: 0, y: position }, options, 'y')
+    return
   }
 
-  const endPosition = position
-  const _options = mergeGlobalOptions(options)
-  const { duration, offset, onStart, onDone } = _options
-
-  onStart?.({ offset, duration, endPosition })
-
-  const completed = await scrolling(endPosition, _options)
-
-  if (completed) {
-    onDone?.({ offset, duration, endPosition })
-  }
+  await scrollToPosition(position, options)
 }
 
 /**
@@ -78,7 +94,7 @@ export const scrollElement = async (
 export const scrollTop = async (
   options?: Partial<GlobalOptions>
 ): Promise<void> => {
-  await scrollPosition({ x: window.scrollX, y: 0 }, options)
+  await scrollToPosition({ x: window.scrollX, y: 0 }, options, 'y')
 }
 
 /**
@@ -106,7 +122,7 @@ export const scrollBottom = async (
     y: Math.max(0, documentHeight - html.clientHeight)
   }
 
-  await scrollPosition(endPosition, options)
+  await scrollToPosition(endPosition, options, 'y')
 }
 
 /**
@@ -118,7 +134,7 @@ export const scrollBottom = async (
 export const scrollLeft = async (
   options?: Partial<GlobalOptions>
 ): Promise<void> => {
-  await scrollPosition({ x: 0, y: window.scrollY }, options)
+  await scrollToPosition({ x: 0, y: window.scrollY }, options, 'x')
 }
 
 /**
@@ -146,5 +162,5 @@ export const scrollRight = async (
     y: window.scrollY
   }
 
-  await scrollPosition(endPosition, options)
+  await scrollToPosition(endPosition, options, 'x')
 }

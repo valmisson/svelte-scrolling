@@ -67,6 +67,47 @@ describe('scrollPosition', () => {
     expect(window.scrollY).toBe(900)
   })
 
+  it('applies the offset only vertically for numeric positions', async () => {
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 50,
+      duration: 100,
+      endPosition: { x: 0, y: 1000 }
+    }
+
+    await finish(
+      scrollPosition(1000, { duration: 100, offset: 50, onStart, onDone })
+    )
+
+    expect(window.scrollX).toBe(0)
+    expect(window.scrollY).toBe(1050)
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
+
+  it('applies the global offset only vertically for numeric positions', async () => {
+    setGlobalOptions({
+      ...getGlobalOptions(),
+      duration: 100,
+      offset: 50
+    })
+
+    await finish(scrollPosition(1000))
+
+    expect(window.scrollX).toBe(0)
+    expect(window.scrollY).toBe(1050)
+  })
+
+  it('applies the offset to both axes for coordinate positions', async () => {
+    await finish(
+      scrollPosition({ x: 300, y: 1000 }, { duration: 100, offset: 50 })
+    )
+
+    expect(window.scrollX).toBe(350)
+    expect(window.scrollY).toBe(1050)
+  })
+
   it('calls onStart before and onDone after the animation', async () => {
     const onStart = vi.fn()
     const onDone = vi.fn()
@@ -355,6 +396,39 @@ describe('scrollTop', () => {
     expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
     expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
   })
+
+  it('applies offset only vertically and preserves horizontal scroll position', async () => {
+    window.scroll(1000, 1500)
+
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 50,
+      duration: 100,
+      endPosition: { x: 1000, y: 0 }
+    }
+
+    await finish(scrollTop({ duration: 100, offset: 50, onStart, onDone }))
+
+    expect(window.scrollX).toBe(1000)
+    expect(window.scrollY).toBe(50)
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
+
+  it('applies global offset only vertically and preserves horizontal scroll position', async () => {
+    window.scroll(1000, 1500)
+    setGlobalOptions({
+      ...getGlobalOptions(),
+      duration: 100,
+      offset: 50
+    })
+
+    await finish(scrollTop())
+
+    expect(window.scrollX).toBe(1000)
+    expect(window.scrollY).toBe(50)
+  })
 })
 
 describe('scrollBottom', () => {
@@ -425,6 +499,39 @@ describe('scrollBottom', () => {
     expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
     expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
   })
+
+  it('applies offset only vertically and preserves horizontal scroll position', async () => {
+    window.scroll(1000, 0)
+
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: -80,
+      duration: 100,
+      endPosition: { x: 1000, y: maxScroll().y }
+    }
+
+    await finish(scrollBottom({ duration: 100, offset: -80, onStart, onDone }))
+
+    expect(window.scrollX).toBe(1000)
+    expect(window.scrollY).toBe(maxScroll().y - 80)
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
+
+  it('applies global offset only vertically and preserves horizontal scroll position', async () => {
+    window.scroll(1000, 0)
+    setGlobalOptions({
+      ...getGlobalOptions(),
+      duration: 100,
+      offset: -80
+    })
+
+    await finish(scrollBottom())
+
+    expect(window.scrollX).toBe(1000)
+    expect(window.scrollY).toBe(maxScroll().y - 80)
+  })
 })
 
 describe('scrollLeft', () => {
@@ -453,6 +560,39 @@ describe('scrollLeft', () => {
     expect(window.scrollY).toBe(1500)
     expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
     expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
+
+  it('applies offset only horizontally and preserves vertical scroll position', async () => {
+    window.scroll(1000, 1500)
+
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: 50,
+      duration: 100,
+      endPosition: { x: 0, y: 1500 }
+    }
+
+    await finish(scrollLeft({ duration: 100, offset: 50, onStart, onDone }))
+
+    expect(window.scrollX).toBe(50)
+    expect(window.scrollY).toBe(1500)
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
+
+  it('applies global offset only horizontally and preserves vertical scroll position', async () => {
+    window.scroll(1000, 1500)
+    setGlobalOptions({
+      ...getGlobalOptions(),
+      duration: 100,
+      offset: 50
+    })
+
+    await finish(scrollLeft())
+
+    expect(window.scrollX).toBe(50)
+    expect(window.scrollY).toBe(1500)
   })
 })
 
@@ -523,5 +663,38 @@ describe('scrollRight', () => {
     expect(window.scrollY).toBe(1500)
     expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
     expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
+
+  it('applies offset only horizontally and preserves vertical scroll position', async () => {
+    window.scroll(0, 1500)
+
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+    const hookOptions = {
+      offset: -80,
+      duration: 100,
+      endPosition: { x: maxScroll().x, y: 1500 }
+    }
+
+    await finish(scrollRight({ duration: 100, offset: -80, onStart, onDone }))
+
+    expect(window.scrollX).toBe(maxScroll().x - 80)
+    expect(window.scrollY).toBe(1500)
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(hookOptions)
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(hookOptions)
+  })
+
+  it('applies global offset only horizontally and preserves vertical scroll position', async () => {
+    window.scroll(0, 1500)
+    setGlobalOptions({
+      ...getGlobalOptions(),
+      duration: 100,
+      offset: -80
+    })
+
+    await finish(scrollRight())
+
+    expect(window.scrollX).toBe(maxScroll().x - 80)
+    expect(window.scrollY).toBe(1500)
   })
 })
