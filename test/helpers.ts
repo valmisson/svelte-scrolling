@@ -84,6 +84,7 @@ export const createNestedTarget = (
 
 export const resetPage = (): void => {
   document.body.replaceChildren()
+  document.documentElement.style.scrollBehavior = ''
   window.scroll(0, 0)
 }
 

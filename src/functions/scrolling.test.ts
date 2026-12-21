@@ -61,6 +61,15 @@ describe('scrollPosition', () => {
     expect(window.scrollY).toBe(1000)
   })
 
+  it('scrolls accurately when CSS scroll-behavior is smooth', async () => {
+    document.documentElement.style.scrollBehavior = 'smooth'
+
+    await finish(scrollPosition(1000, { duration: 100 }))
+
+    expect(window.scrollX).toBe(0)
+    expect(window.scrollY).toBe(1000)
+  })
+
   it('applies the offset', async () => {
     await finish(scrollPosition(1000, { duration: 100, offset: -100 }))
 

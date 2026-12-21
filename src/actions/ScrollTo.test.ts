@@ -113,6 +113,19 @@ describe('scrollTo', () => {
     expect(window.scrollY).toBe(1200)
   })
 
+  it('scrolls accurately when CSS scroll-behavior is smooth', async () => {
+    document.documentElement.style.scrollBehavior = 'smooth'
+
+    const button = createButton()
+
+    scrollTo(button, { ref: 'section', duration: 100 })
+    button.click()
+    await runAnimation()
+
+    expect(window.scrollX).toBe(300)
+    expect(window.scrollY).toBe(1200)
+  })
+
   it('scrolls to a remaining reference after another scrollRef is destroyed', async () => {
     const otherTarget = createTarget(2000, 0)
     const otherRef = scrollRef(otherTarget, 'other')

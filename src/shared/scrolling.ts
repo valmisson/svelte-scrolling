@@ -27,7 +27,7 @@ const scrolling = async (
       easing
     },
     (coord: Coord) => {
-      window.scroll(coord.x, coord.y)
+      window.scroll({ left: coord.x, top: coord.y, behavior: 'instant' })
     }
   )
 }
