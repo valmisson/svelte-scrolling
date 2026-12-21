@@ -356,6 +356,26 @@ describe('scrollTo', () => {
     expect(window.scrollY).toBeLessThan(1200)
   })
 
+  it('does not call onDone when interrupted by touchstart', async () => {
+    const button = createButton()
+    const onStart = vi.fn()
+    const onDone = vi.fn()
+
+    scrollTo(button, { ref: 'section', duration: 500, onStart, onDone })
+    button.click()
+    vi.advanceTimersToNextFrame()
+
+    const scrollSpy = vi.spyOn(window, 'scroll')
+
+    window.dispatchEvent(new Event('touchstart'))
+    await runAnimation()
+
+    expect(scrollSpy).not.toHaveBeenCalled()
+    expect(onStart).toHaveBeenCalledTimes(1)
+    expect(onDone).not.toHaveBeenCalled()
+    expect(window.scrollY).toBeLessThan(1200)
+  })
+
   it('cancels an in-progress scroll when another element is clicked', async () => {
     createTarget(2000, 0, 'far')
     createTarget(500, 0, 'near')
