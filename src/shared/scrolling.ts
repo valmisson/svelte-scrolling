@@ -7,8 +7,8 @@ const scrolling = async (
 ): Promise<boolean> => {
   const { duration, easing, offset } = options
 
-  const startY = window.pageYOffset
-  const startX = window.pageXOffset
+  const startY = window.scrollY
+  const startX = window.scrollX
   const endX = coord.x + offset
   const endY = coord.y + offset
 
