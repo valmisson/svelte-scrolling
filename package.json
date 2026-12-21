@@ -1,6 +1,6 @@
 {
   "name": "svelte-scrolling",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "description": "Scroll to given elements with smooth animation",
   "author": "Valmisson Grizorte",
   "license": "MIT",
@@ -10,39 +10,44 @@
   "files": [
     "dist"
   ],
+  "imports": {
+    "#test/*": "./test/*.ts",
+    "#*": {
+      "svelte-scrolling-source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "scripts": {
     "build": "tsc --build",
-    "lint": "eslint .",
-    "version": "conventional-changelog -p angular -i CHANGELOG.md -s -r 1 && npm i && git add .",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run --browser=chromium",
+    "test:watch": "vitest --browser=chromium",
+    "test:coverage": "vitest run --browser=chromium --coverage",
+    "verify": "npm run lint && npm run typecheck",
+    "version": "conventional-changelog -p conventionalcommits -i CHANGELOG.md -s -r 1",
+    "prepare": "git config core.hooksPath .githooks || true",
     "prepublishOnly": "npm run build"
   },
   "peerDependencies": {
     "svelte": "^4 || ^5"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@tsconfig/svelte": "^5.0.4",
+    "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
     "conventional-changelog-cli": "^5.0.0",
-    "eslint": "^9.16.0",
-    "eslint-config-std": "^1.0.0",
-    "eslint-plugin-svelte": "^2.46.1",
-    "globals": "^15.13.0",
-    "lint-staged": "^15.2.10",
+    "playwright": "^1.66.1",
     "svelte": "^5.5.2",
-    "typescript": "^5.7.2",
-    "typescript-eslint": "^8.17.0",
-    "yorkie": "^2.0.0"
-  },
-  "gitHooks": {
-    "pre-commit": "lint-staged"
-  },
-  "lint-staged": {
-    "src/**/*.{js,ts,svelte}": [
-      "eslint . --fix"
-    ]
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/valmisson/svelte-scrolling.git"
+    "url": "git+https://github.com/valmisson/svelte-scrolling.git"
   },
   "bugs": {
     "url": "https://github.com/valmisson/svelte-scrolling/issues"

@@ -1,11 +1,19 @@
 {
   "extends": "@tsconfig/svelte/tsconfig.json",
   "include": ["src/**/*.ts", "src/**/*.js", "src/**/*.d.ts"],
-  "exclude": ["node_modules/*", "dist/*"],
+  "exclude": ["node_modules/*", "dist/*", "src/**/*.test.ts"],
   "compilerOptions": {
-    "baseUrl": ".",
+    "rootDir": "src",
+    // Enforces explicit `.js` extensions on relative ESM imports so the emitted
+    // files work in Node.js ESM and TypeScript's `node16`/`nodenext` modes.
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    // Resolves the `#` subpath imports of package.json to the `.ts` files in
+    // `src/` instead of the built files in `dist/`.
+    "customConditions": ["svelte-scrolling-source"],
     "declaration": true,
     "outDir": "dist",
-    "sourceMap": false
+    "sourceMap": false,
+    "tsBuildInfoFile": "tsconfig.tsbuildinfo"
   }
 }

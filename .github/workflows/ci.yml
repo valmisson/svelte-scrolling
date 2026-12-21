@@ -1,0 +1,112 @@
+# Runs the checks and tests from the pre-commit hook on every push and pull
+# request to `develop` and `main`, so a change that skipped the hook cannot be
+# merged.
+# The pull request title is checked in pr-title.yml.
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # Dependency install scripts are not needed: the checks only run biome
+      # and tsc.
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      # Same checks as `npm run lint`, read-only, with problems reported as
+      # annotations on the pull request.
+      - name: Lint
+        run: npx biome ci .
+
+      # Runs even when lint fails, so the pull request shows every problem at once.
+      - name: Type check
+        if: ${{ !cancelled() }}
+        run: npm run typecheck
+
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: npm run build
+
+  # Unit tests on Svelte 4 and 5, the versions in `peerDependencies`. Pull
+  # requests run Chromium only; pushes to `develop` and `main` also run
+  # Firefox and WebKit. Coverage is measured in Chromium, the only browser
+  # with V8 coverage, and fails the job below the threshold.
+  test:
+    name: Test (Svelte ${{ matrix.svelte }}, ${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        svelte: [4, 5]
+        browser: ${{ fromJSON(github.event_name == 'push' && '["chromium", "firefox", "webkit"]' || '["chromium"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      # The lockfile has Svelte 5, the version used in development.
+      - name: Install Svelte ${{ matrix.svelte }}
+        if: matrix.svelte != 5
+        env:
+          SVELTE: ${{ matrix.svelte }}
+        run: npm install --no-save --ignore-scripts "svelte@$SVELTE"
+
+      # Fails when the job is not running on the Svelte version in its name.
+      - name: Check the Svelte version
+        env:
+          SVELTE: ${{ matrix.svelte }}
+        run: |
+          version=$(node -p "require('./node_modules/svelte/package.json').version")
+          echo "Svelte $version"
+          if [ "${version%%.*}" != "$SVELTE" ]; then
+            echo "::error::Expected Svelte $SVELTE, found $version."
+            exit 1
+          fi
+
+      - name: Install the browser
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: npx playwright install --with-deps "$BROWSER"
+
+      - name: Test with coverage
+        if: matrix.browser == 'chromium'
+        run: npm run test:coverage
+
+      - name: Test
+        if: matrix.browser != 'chromium'
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: npx vitest run --browser="$BROWSER"

@@ -1,0 +1,34 @@
+# Monthly dependency updates, opened against `develop` like any other change.
+# Minor and patch updates are grouped into one pull request per ecosystem.
+# A new version is only proposed after a cooldown, so a compromised release
+# has time to be detected and removed before it reaches the project.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    labels: [deps]
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      dependencies:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    labels: [deps, ci]
+    commit-message:
+      prefix: ci(deps)
+    groups:
+      actions:
+        update-types: [minor, patch]

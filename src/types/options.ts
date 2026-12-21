@@ -1,13 +1,14 @@
-
 export interface Coord {
-  x: number;
+  x: number
   y: number
 }
 
+export type ScrollAxis = 'x' | 'y'
+
 export interface HooksOptions {
-  element?: HTMLElement,
-  offset: number,
-  duration: number,
+  element?: HTMLElement
+  offset: number
+  duration: number
   endPosition: Coord
 }
 
@@ -21,8 +22,8 @@ export interface GlobalOptions {
 }
 
 export interface SmoothOptions {
-  start: Coord;
-  end: Coord;
+  start: Coord
+  end: Coord
   duration: number
   easing: (t: number) => number
 }

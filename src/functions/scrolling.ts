@@ -1,141 +1,166 @@
 import { get } from 'svelte/store'
-import { elements } from '../store'
-import { mergeGlobalOptions } from '../internal/globalOptions'
-import { getElement, getPosition, sanitize } from '../shared/utils'
-import scrolling from '../shared/scrolling'
-import type { Coord, GlobalOptions } from '../types/options'
+import { mergeGlobalOptions } from '#internal/globalOptions'
+import scrolling from '#shared/scrolling'
+import { getElement, getPosition, normalizeReference } from '#shared/utils'
+import { elements } from '#store/index'
+import type { Coord, GlobalOptions, ScrollAxis } from '#types/options'
 
-/**
- * Scroll to a position on the page
- *
- * @param position - The position
- * @param options - An optional param with global options
- */
-
-export const scrollPosition = async (
-  position: Coord | number,
-  options?: Partial<GlobalOptions>
+// Scroll to coordinates, optionally restricting the offset to a single axis.
+const scrollToPosition = async (
+  endPosition: Coord,
+  options?: Partial<GlobalOptions>,
+  axis?: ScrollAxis
 ): Promise<void> => {
-  if (!position) {
-    throw new Error('scrollPosition require a position value valid')
-  }
-
-  if (typeof position === 'number') {
-    position = { x: 0, y: position }
-  }
-
-  const endPosition = position
   const _options = mergeGlobalOptions(options)
   const { duration, offset, onStart, onDone } = _options
 
   onStart?.({ offset, duration, endPosition })
 
-  await scrolling(endPosition, _options)
+  const completed = await scrolling(endPosition, _options, axis)
 
-  onDone?.({ offset, duration, endPosition })
+  if (completed) {
+    onDone?.({ offset, duration, endPosition })
+  }
 }
 
 /**
- * Scroll to element
+ * Scroll to a position on the page.
  *
- * @param reference - The element reference
- * @param options - An optional param with global options
+ * @param position - Target vertical `y` offset (scrolls to `{ x: 0, y }`) or `{ x, y }` coordinates
+ * @param options - Optional overrides for global options
  */
+export const scrollPosition = async (
+  position: Coord | number,
+  options?: Partial<GlobalOptions>
+): Promise<void> => {
+  if (typeof position === 'number') {
+    if (!Number.isFinite(position)) {
+      throw new Error('scrollPosition require a position value valid')
+    }
 
+    await scrollToPosition({ x: 0, y: position }, options, 'y')
+    return
+  }
+
+  if (
+    !position ||
+    typeof position !== 'object' ||
+    !Number.isFinite(position.x) ||
+    !Number.isFinite(position.y)
+  ) {
+    throw new Error('scrollPosition require a position value valid')
+  }
+
+  await scrollToPosition(position, options)
+}
+
+/**
+ * Scroll to an element registered with `scrollRef` or matched by `id`.
+ *
+ * @param reference - The element reference or `id` (with or without a leading `#`)
+ * @param options - Optional overrides for global options
+ */
 export const scrollElement = async (
   reference: string,
   options?: Partial<GlobalOptions>
 ): Promise<void> => {
-  if (!reference || typeof reference !== 'string') {
+  if (
+    !reference ||
+    typeof reference !== 'string' ||
+    !normalizeReference(reference)
+  ) {
     throw new Error('scrollElement require a reference valid')
   }
 
-  const ref = sanitize(reference)
-
   const elementsList = get(elements)
-  const element = getElement(elementsList, ref)
+  const element = getElement(elementsList, reference)
 
   if (!element) {
-    throw new Error(`Element reference '${ref}' not found`)
+    throw new Error(`Element reference '${reference}' not found`)
   }
 
   const endPosition = getPosition(element)
+  const { onStart, onDone } = mergeGlobalOptions(options)
 
-  await scrollPosition(endPosition, mergeGlobalOptions(options))
+  await scrollPosition(endPosition, {
+    ...options,
+    onStart: hookOptions => onStart?.({ ...hookOptions, element }),
+    onDone: hookOptions => onDone?.({ ...hookOptions, element })
+  })
 }
 
 /**
- * Scroll to the top of the page
+ * Scroll to the top of the page, preserving the horizontal scroll position.
  *
- * @param options - An optional param with global options
+ * @param options - Optional overrides for global options
  */
-
 export const scrollTop = async (
   options?: Partial<GlobalOptions>
 ): Promise<void> => {
-  await scrollPosition({ x: 0, y: 0 }, mergeGlobalOptions(options))
+  await scrollToPosition({ x: window.scrollX, y: 0 }, options, 'y')
 }
 
 /**
- * Scroll to the end of the page
+ * Scroll to the bottom of the page, preserving the horizontal scroll position.
  *
- * @param options - An optional param with global options
+ * @param options - Optional overrides for global options
  */
-
 export const scrollBottom = async (
   options?: Partial<GlobalOptions>
 ): Promise<void> => {
   const body = document.body
   const html = document.documentElement
 
+  const documentHeight = Math.max(
+    body.scrollHeight,
+    body.offsetHeight,
+    html.scrollHeight,
+    html.clientHeight,
+    html.offsetHeight
+  )
+
   const endPosition = {
-    x: 0,
-    y: Math.max(
-      body.scrollHeight,
-      body.offsetHeight,
-      html.scrollHeight,
-      html.clientHeight,
-      html.offsetHeight
-    )
+    x: window.scrollX,
+    y: Math.max(0, documentHeight - html.clientHeight)
   }
 
-  await scrollPosition(endPosition, mergeGlobalOptions(options))
+  await scrollToPosition(endPosition, options, 'y')
 }
 
 /**
- * Scroll to the end of left the page
+ * Scroll to the left edge of the page, preserving the vertical scroll position.
  *
- * @param options - An optional param with global options
+ * @param options - Optional overrides for global options
  */
-
 export const scrollLeft = async (
   options?: Partial<GlobalOptions>
 ): Promise<void> => {
-  await scrollPosition({ x: 0, y: 0 }, mergeGlobalOptions(options))
+  await scrollToPosition({ x: 0, y: window.scrollY }, options, 'x')
 }
 
 /**
- * Scroll to the end of right the page
+ * Scroll to the right edge of the page, preserving the vertical scroll position.
  *
- * @param options - An optional param with global options
+ * @param options - Optional overrides for global options
  */
-
 export const scrollRight = async (
   options?: Partial<GlobalOptions>
 ): Promise<void> => {
   const body = document.body
   const html = document.documentElement
 
+  const documentWidth = Math.max(
+    body.scrollWidth,
+    body.offsetWidth,
+    html.scrollWidth,
+    html.clientWidth,
+    html.offsetWidth
+  )
+
   const endPosition = {
-    x: Math.max(
-      body.scrollWidth,
-      body.offsetWidth,
-      html.scrollWidth,
-      html.clientWidth,
-      html.offsetWidth
-    ),
-    y: 0
+    x: Math.max(0, documentWidth - html.clientWidth),
+    y: window.scrollY
   }
 
-  await scrollPosition(endPosition, mergeGlobalOptions(options))
+  await scrollToPosition(endPosition, options, 'x')
 }

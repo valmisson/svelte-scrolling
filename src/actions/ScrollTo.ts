@@ -1,11 +1,13 @@
 import { get } from 'svelte/store'
-import { elements } from '../store'
-import { getGlobalOptions } from '../internal/globalOptions'
-import type { ScrollToOptions } from '../types/options'
-import { sanitize, getElement, getPosition } from '../shared/utils'
-import scrolling from '../shared/scrolling'
-
-const elementsList = get(elements)
+import scrolling from '#shared/scrolling'
+import {
+  assignDefined,
+  getElement,
+  getPosition,
+  normalizeReference
+} from '#shared/utils'
+import { elements, globalOptions } from '#store/index'
+import type { GlobalOptions, ScrollToOptions } from '#types/options'
 
 // handle with scrolling
 const handle = async (
@@ -20,7 +22,7 @@ const handle = async (
   const offset = options.offset!
   const easing = options.easing!
 
-  const element = getElement(elementsList, ref)
+  const element = getElement(get(elements), ref)
 
   if (!element) {
     throw new Error(`Element reference '${ref}' not found`)
@@ -30,57 +32,98 @@ const handle = async (
 
   onStart?.({ element, offset, duration, endPosition })
 
-  await scrolling(endPosition, { duration, offset, easing })
+  const completed = await scrolling(endPosition, { duration, offset, easing })
 
-  onDone?.({ element, offset, duration, endPosition })
+  if (completed) {
+    onDone?.({ element, offset, duration, endPosition })
+  }
 }
 
-/**
- * Listens for click (touchstart) events and scrolls to elements with smooth animation
- *
- * @param options - The element reference or global options
- */
+const isModifiedClick = (event: MouseEvent): boolean =>
+  event.metaKey ||
+  event.ctrlKey ||
+  event.shiftKey ||
+  event.altKey ||
+  event.button !== 0
 
-const scrollTo = (
-  node: HTMLElement,
+const parseActionOptions = (
   options: string | ScrollToOptions
-) => {
+): { actionOptions: ScrollToOptions; normalizedRef: string } => {
   if (!options) {
     throw new Error('scrollTo require a options')
   }
 
-  let opts: ScrollToOptions = {
-    ref: '',
-    ...getGlobalOptions()
-  }
+  const actionOptions: ScrollToOptions =
+    typeof options === 'string' ? { ref: options } : { ...options }
+  const normalizedRef = actionOptions.ref
+    ? normalizeReference(actionOptions.ref)
+    : ''
 
-  typeof options === 'string'
-    ? (opts.ref = options)
-    : (opts = Object.assign(opts, options))
-
-  opts.ref = sanitize(opts.ref)
-
-  if (!opts.ref) {
+  if (!normalizedRef) {
     throw new Error('scrollTo require a reference')
   }
 
-  if (node instanceof HTMLAnchorElement) {
-    node.href = `#${opts.ref}`
-  }
+  return { actionOptions, normalizedRef }
+}
 
-  if (node instanceof HTMLAnchorElement === false) {
+/**
+ * Listens for click events and scrolls to the referenced element with smooth animation.
+ *
+ * @param node - The trigger element
+ * @param options - The target element reference or scroll options (`{ ref, ... }`)
+ */
+const scrollTo = (node: HTMLElement, options: string | ScrollToOptions) => {
+  const initial = parseActionOptions(options)
+  const isAnchor = node instanceof HTMLAnchorElement
+  let actionOptions = initial.actionOptions
+
+  if (isAnchor) {
+    node.href = `#${initial.normalizedRef}`
+  } else {
     node.style.cursor = 'pointer'
   }
 
-  const _handler = (event: MouseEvent | TouchEvent) => handle(event, opts)
+  let opts: ScrollToOptions
+  let listenerPassive: boolean | undefined
 
-  node.addEventListener('click', _handler, { passive: opts.passive })
-  node.addEventListener('touchstart', _handler, { passive: opts.passive })
+  const _handler = (event: MouseEvent) => {
+    if (isAnchor && isModifiedClick(event)) return
+
+    return handle(event, opts)
+  }
+
+  const applyOptions = (current: GlobalOptions) => {
+    opts = assignDefined({ ...current, ref: actionOptions.ref }, actionOptions)
+
+    const nextPassive = Boolean(opts.passive)
+
+    if (listenerPassive !== nextPassive) {
+      if (listenerPassive !== undefined) {
+        node.removeEventListener('click', _handler)
+      }
+
+      node.addEventListener('click', _handler, { passive: nextPassive })
+      listenerPassive = nextPassive
+    }
+  }
+
+  const unsubscribe = globalOptions.subscribe(applyOptions)
 
   return {
-    destroy () {
+    update(newOptions: string | ScrollToOptions) {
+      const parsed = parseActionOptions(newOptions)
+
+      actionOptions = parsed.actionOptions
+
+      if (isAnchor) {
+        node.href = `#${parsed.normalizedRef}`
+      }
+
+      applyOptions(get(globalOptions))
+    },
+    destroy() {
+      unsubscribe()
       node.removeEventListener('click', _handler)
-      node.removeEventListener('touchstart', _handler)
     }
   }
 }

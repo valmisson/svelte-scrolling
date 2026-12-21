@@ -1,0 +1,55 @@
+name: Feature request
+description: Propose a new feature or an improvement to an existing one.
+type: Feature
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion! Describe the problem before the solution: it helps to find the best API. Changes that break existing code are not accepted in 1.x.
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: The problem this solves and why it matters. What are you trying to do, and how do you handle it today? If you intend to submit a pull request, say so here.
+      placeholder: I want to ... but today I have to ...
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: How it could work. New options, functions or behavior, and how they fit the existing API.
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+      description: What this request does not include, if anything.
+      placeholder: |
+        - ...
+  - type: textarea
+    id: example
+    attributes:
+      label: Usage example
+      description: How your code would look with this feature.
+      render: svelte
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches or workarounds you have tried, and why they are not enough.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the [existing issues](https://github.com/valmisson/svelte-scrolling/issues?q=is%3Aissue) and this feature is not requested yet.
+          required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Conditions that show the feature works.
+      placeholder: |
+        - [ ] ...

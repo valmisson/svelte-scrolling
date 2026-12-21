@@ -1,31 +1,47 @@
-import { get } from 'svelte/store'
-import { sanitize } from '../shared/utils'
-import { elements } from '../store'
+import { normalizeReference, sanitize } from '#shared/utils'
+import { elements } from '#store/index'
 
-/**
- * Adds a reference to the elements that `scrollTo` should scroll
- *
- * @param reference - The reference element
- */
+const parseReference = (reference: string): string => {
+  const normalizedReference = reference ? normalizeReference(reference) : ''
 
-const scrollRef = (
-  node: HTMLElement,
-  reference: string
-) => {
-  if (!reference) {
+  if (!normalizedReference) {
     throw new Error('scrollRef require a reference')
   }
 
-  const elementsList = get(elements)
+  return sanitize(normalizedReference) || normalizedReference
+}
 
-  elementsList.push({
+/**
+ * Registers an element reference so `scrollTo` and `scrollElement` can scroll to it.
+ *
+ * @param node - The DOM element to reference
+ * @param reference - The reference name (with or without a leading `#`)
+ */
+const scrollRef = (node: HTMLElement, reference: string) => {
+  let entry = {
     node,
-    reference: sanitize(reference)
-  })
+    reference: parseReference(reference)
+  }
+
+  elements.update(list => [...list, entry])
 
   return {
-    destroy () {
-      elementsList.length = 0 // empty the elements list
+    update(newReference: string) {
+      const nextReference = parseReference(newReference)
+
+      if (nextReference === entry.reference) {
+        return
+      }
+
+      const previousEntry = entry
+      entry = { node, reference: nextReference }
+
+      elements.update(list =>
+        list.map(item => (item === previousEntry ? entry : item))
+      )
+    },
+    destroy() {
+      elements.update(list => list.filter(item => item !== entry))
     }
   }
 }
