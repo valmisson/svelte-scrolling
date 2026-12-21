@@ -34,7 +34,7 @@ Open `CHANGELOG.md` and read the new section:
 
 - Fix the wording of entries that are unclear to users.
 - Remove entries that don't matter to users.
-- Keep the heading line (`# [X.Y.Z](...) (date)`) exactly as generated.
+- Keep the heading line (`## [X.Y.Z](...) (date)`) exactly as generated.
 
 ### 5. Commit and push
 
@@ -66,7 +66,7 @@ gh pr create --base main --head develop --title "chore(release): vX.Y.Z" --body 
 Wait for the checks to pass. Besides CI, the Release workflow runs a dry run as the **Release / Check** check: it must pass and show the `X.Y.Z` release notes in the run summary. Nothing is published. If it fails, fix the cause with a pull request to `develop` and update this pull request. Then merge with a **merge commit**:
 
 ```bash
-gh pr merge --merge
+gh pr merge develop --merge
 ```
 
 ### 8. Tag `main`
@@ -113,7 +113,7 @@ gh pr create --base develop --head main --title "chore(release): merge vX.Y.Z in
 Wait for the checks to pass, then merge with a **merge commit**:
 
 ```bash
-gh pr merge --merge
+gh pr merge main --merge
 ```
 
 ### 13. Close the milestone
