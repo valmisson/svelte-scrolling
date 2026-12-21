@@ -63,6 +63,47 @@ describe('scrolling', () => {
     expect(window.scrollY).toBe(900)
   })
 
+  it('adds the offset to both axes when no axis restriction is passed', async () => {
+    const done = scrolling(
+      { x: 300, y: 1000 },
+      { duration: 100, offset: -100, easing: linear }
+    )
+
+    await runAnimation()
+    await done
+
+    expect(window.scrollX).toBe(200)
+    expect(window.scrollY).toBe(900)
+  })
+
+  it('applies the offset only to the vertical axis when axis is y', async () => {
+    const done = scrolling(
+      { x: 300, y: 1000 },
+      { duration: 100, offset: -100, easing: linear },
+      'y'
+    )
+
+    await runAnimation()
+    await done
+
+    expect(window.scrollX).toBe(300)
+    expect(window.scrollY).toBe(900)
+  })
+
+  it('applies the offset only to the horizontal axis when axis is x', async () => {
+    const done = scrolling(
+      { x: 300, y: 1000 },
+      { duration: 100, offset: -100, easing: linear },
+      'x'
+    )
+
+    await runAnimation()
+    await done
+
+    expect(window.scrollX).toBe(200)
+    expect(window.scrollY).toBe(1000)
+  })
+
   it('resolves to false and stops scrolling on a wheel event', async () => {
     const done = scrolling(
       { x: 300, y: 1000 },
