@@ -122,4 +122,45 @@ describe('scrolling', () => {
     expect(scrollSpy).not.toHaveBeenCalled()
     expect(window.scrollY).toBeLessThan(1000)
   })
+
+  it('scrolls accurately when CSS scroll-behavior is smooth', async () => {
+    document.documentElement.style.scrollBehavior = 'smooth'
+
+    const scrollSpy = vi.spyOn(window, 'scroll')
+
+    try {
+      const done = scrolling(
+        { x: 300, y: 1000 },
+        { duration: 100, offset: 0, easing: linear }
+      )
+
+      vi.advanceTimersByTime(50)
+
+      expect(scrollSpy).toHaveBeenLastCalledWith({
+        left: expect.any(Number),
+        top: expect.any(Number),
+        behavior: 'instant'
+      })
+
+      const [intermediate] = scrollSpy.mock.calls[
+        scrollSpy.mock.calls.length - 1
+      ] as unknown as [ScrollToOptions]
+
+      expect(window.scrollX).toBeCloseTo(intermediate.left!, 0)
+      expect(window.scrollY).toBeCloseTo(intermediate.top!, 0)
+
+      await runAnimation()
+      await done
+
+      expect(scrollSpy).toHaveBeenLastCalledWith({
+        left: 300,
+        top: 1000,
+        behavior: 'instant'
+      })
+      expect(window.scrollX).toBe(300)
+      expect(window.scrollY).toBe(1000)
+    } finally {
+      scrollSpy.mockRestore()
+    }
+  })
 })
