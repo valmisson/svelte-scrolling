@@ -80,7 +80,7 @@ Do not edit by hand:
    - edge helpers: `scrollTop`, `scrollBottom`, `scrollLeft` and `scrollRight` (`src/functions/scrolling.ts`)
    - `setGlobalOptions` (`src/internal/globalOptions.ts`)
    - deep imports from `svelte-scrolling/dist/*`
-5. Branch from `develop` as `type/N-short-description` (for example `fix/21-scrollref-destroy`). A hotfix for a released version branches from `main` instead, with the same naming. Release branches (`chore/release-vX.Y.Z`) and their pull requests have no issue and follow [`.github/RELEASING.md`](.github/RELEASING.md).
+5. Branch from `main` as `type/N-short-description` (for example `fix/21-scrollref-destroy`). Release branches (`chore/release-vX.Y.Z`) and their pull requests have no issue and follow [`.github/RELEASING.md`](.github/RELEASING.md).
 6. Before finishing, run `npm run verify` and `npm run build`, and update `README.md` if the public API changed.
 7. Finish with a summary of what changed and how it was checked, and let the maintainer review it.
 
@@ -93,15 +93,15 @@ Do not do any of these on your own, even when the work looks finished:
 - Push tags, publish to npm or create GitHub Releases. Releases follow [`.github/RELEASING.md`](.github/RELEASING.md) and are run by the maintainer.
 - Change repository settings, labels, milestones or rulesets.
 
-Never push directly to `develop` or `main`, and never bypass the hooks with `--no-verify`.
+Never push directly to `main`, and never bypass the hooks with `--no-verify`.
 
 ## Pull requests
 
 When the maintainer asks for a pull request:
 
-- Open it against `develop`, or against `main` for a hotfix.
+- Open it against `main`.
 - Fill in the template, including `Closes #N`.
-- Write the title in the commit format: pull requests to `develop` are squash merged, so the title becomes the commit message and the changelog entry.
+- Write the title in the commit format: pull requests to `main` are squash merged, so the title becomes the commit message and the changelog entry.
 - Write the title and description in English.
 
 ## Commits

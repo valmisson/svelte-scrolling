@@ -1,14 +1,14 @@
 # Runs the checks and tests from the pre-commit hook on every push and pull
-# request to `develop` and `main`, so a change that skipped the hook cannot be
+# request to `main`, so a change that skipped the hook cannot be
 # merged.
 # The pull request title is checked in pr-title.yml.
 name: CI
 
 on:
   push:
-    branches: [develop, main]
+    branches: [main]
   pull_request:
-    branches: [develop, main]
+    branches: [main]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -52,7 +52,7 @@ jobs:
         run: npm run build
 
   # Unit tests on Svelte 4 and 5, the versions in `peerDependencies`. Pull
-  # requests run Chromium only; pushes to `develop` and `main` also run
+  # requests run Chromium only; pushes to `main` also run
   # Firefox and WebKit. Coverage is measured in Chromium, the only browser
   # with V8 coverage, and fails the job below the threshold.
   test:

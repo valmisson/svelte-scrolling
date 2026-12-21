@@ -49,10 +49,10 @@ Usage, options and examples are in the [README](README.md). If something is miss
 You need Node.js 22 or later and npm. The version used in CI is in [`.nvmrc`](.nvmrc): with [nvm](https://github.com/nvm-sh/nvm), run `nvm use`.
 
 1. [Fork the repository](https://github.com/valmisson/svelte-scrolling/fork) and clone your fork.
-2. Create your branch from `develop`, named `type/N-short-description`: the commit type, the issue number and a few words, for example `fix/21-scrollref-destroy`.
+2. Create your branch from `main`, named `type/N-short-description`: the commit type, the issue number and a few words, for example `fix/21-scrollref-destroy`.
 
    ```bash
-   git switch develop
+   git switch main
    git switch -c fix/21-scrollref-destroy
    ```
 
@@ -124,7 +124,7 @@ npm run test:coverage  # fails below the coverage threshold
 - Every change to `src/` comes with tests. Coverage must stay at 100% of lines, branches, functions and statements, or `npm run test:coverage` and CI fail.
 - A bug fix starts with a test that fails without the fix.
 - Tests must be deterministic: no fixed sleeps. Animations run on fake timers (`useFakeClock` and `runAnimation` in `test/helpers.ts`), and each test cleans up the page and the global options it changed.
-- CI runs the tests on Svelte 4 and Svelte 5, in Chromium on pull requests and also in Firefox and WebKit on pushes to `develop` and `main`. To run another browser locally, install it with Playwright and run `npx vitest run --browser=firefox` (or `webkit`).
+- CI runs the tests on Svelte 4 and Svelte 5, in Chromium on pull requests and also in Firefox and WebKit on pushes to `main`. To run another browser locally, install it with Playwright and run `npx vitest run --browser=firefox` (or `webkit`).
 
 ### Code style
 
@@ -153,7 +153,7 @@ The `commit-msg` hook checks these rules.
 
 ### Sending your pull request
 
-1. Push your branch to your fork and open a pull request against `develop`.
+1. Push your branch to your fork and open a pull request against `main`.
 2. Fill in the template. Write the title in the commit format, for example `fix(actions): keep other references when a scrollRef is destroyed`: the pull request is squash merged, so its title becomes the commit message and the changelog entry.
 3. Keep "Allow edits by maintainers" checked, so small fixes can be pushed to your branch.
 4. CI must pass before the pull request can be merged.

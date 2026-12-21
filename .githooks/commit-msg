@@ -1,7 +1,7 @@
 #!/bin/sh
 # Rejects commit messages that break the "Commit messages" rules in
 # CONTRIBUTING.md. CI also runs this hook against pull request titles, which
-# become the squash commit messages on `develop`.
+# become the squash commit messages on `main`.
 
 msg_file="$1"
 
