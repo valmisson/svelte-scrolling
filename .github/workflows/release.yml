@@ -12,9 +12,10 @@
 #   this job, from this workflow and in this environment, as a trusted
 #   publisher.
 #
-# Pull requests to `main` (release and hotfix) run `check` as a dry run, so
-# a broken release is caught before it is merged. Running the workflow by
-# hand (workflow_dispatch) is also a dry run, on the selected branch or tag.
+# Pull requests to `main` that update `CHANGELOG.md` (release PRs) run `check`
+# as a dry run, so a broken release is caught before it is merged. Running the
+# workflow by hand (workflow_dispatch) is also a dry run, on the selected branch
+# or tag.
 # A dry run includes `npm stage publish --dry-run`, with the same npm as
 # `publish`, and never publishes. On a tag, it also runs the tag checks.
 name: Release
@@ -24,6 +25,8 @@ on:
     tags: ["v*.*.*"]
   pull_request:
     branches: [main]
+    paths:
+      - CHANGELOG.md
   workflow_dispatch:
 
 concurrency:

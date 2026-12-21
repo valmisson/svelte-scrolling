@@ -1,12 +1,12 @@
 # Checks the pull request title, which becomes the squash commit message on
-# `develop` and the changelog entry, with the same rules as any commit.
+# `main` and the changelog entry, with the same rules as any commit.
 # It runs again when the title is edited, so fixing the title is enough to
 # clear the check.
 name: Pull request title
 
 on:
   pull_request:
-    branches: [develop]
+    branches: [main]
     types: [opened, edited, synchronize, reopened]
 
 concurrency:

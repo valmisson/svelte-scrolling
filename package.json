@@ -27,7 +27,7 @@
     "test:watch": "vitest --browser=chromium",
     "test:coverage": "vitest run --browser=chromium --coverage",
     "verify": "npm run lint && npm run typecheck",
-    "version": "conventional-changelog -p conventionalcommits -i CHANGELOG.md -s -r 1",
+    "version": "node scripts/changelog.mjs",
     "prepare": "git config core.hooksPath .githooks || true",
     "prepublishOnly": "npm run build"
   },

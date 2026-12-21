@@ -20,7 +20,7 @@ Closes #
 
 ## Checklist
 
-- [ ] The branch comes from `develop` (or from `main`, for a hotfix) and is named `type/N-short-description`
+- [ ] The branch comes from `main` and is named `type/N-short-description`
 - [ ] Only the work of the linked issue is in this pull request
 - [ ] All related entry points (`scrollTo`, `scrollRef`, `scrollElement`, `scrollPosition`, edge helpers `scrollTop`/`scrollBottom`/`scrollLeft`/`scrollRight`, `setGlobalOptions` and deep imports from `svelte-scrolling/dist/*`) were checked for the same problem so sibling files are not left half-fixed
 - [ ] A test fails without this change and passes with it (or the description explains why there is none)
