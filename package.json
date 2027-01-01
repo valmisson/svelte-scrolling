@@ -35,7 +35,7 @@
     "svelte": "^4 || ^5"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@tsconfig/svelte": "^5.0.4",
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
